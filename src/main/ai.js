@@ -46,7 +46,7 @@ function findBin(plan) {
 // Windows .cmd shims can't be spawned directly; run them through cmd.exe with careful quoting.
 function spawnBin(file, args, opts) {
   if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(file)) {
-    const q = s => (/[\s"&|<>^()%!]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : s);
+    const q = s => (s === '' ? '""' : /[\s"&|<>^()%!]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : s);
     const line = [q(file), ...args.map(q)].join(' ');
     return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { ...opts, windowsVerbatimArguments: true });
   }

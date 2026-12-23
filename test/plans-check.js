@@ -8,7 +8,7 @@ const ai = require('../src/main/ai');
     if (!bin) { console.log(`${plan}: tool not found`); continue; }
     try { const r = await ai.test(plan); console.log(`${plan}: answered OK (${r.seconds}s) via ${bin}`); }
     catch (e) {
-      const friendly = /not signed in|usage limit|stopped with an error/.test(e.message);
+      const friendly = /not signed in|usage limit/.test(e.message);
       console.log(`${plan}: ${friendly ? 'friendly error' : 'UNEXPECTED'}: ${e.message.slice(0, 300)} (via ${bin})`);
       if (!friendly) bad++;
     }
