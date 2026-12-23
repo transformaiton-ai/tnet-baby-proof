@@ -2,4 +2,4 @@
 
 - Windows: download `TNet-Baby-Proof-Setup-x.y.z-x64.exe`, run it. Windows may say "unknown publisher": press More info, then Run anyway.
 - Mac: download the `.dmg`, drag Baby Proof to Applications, then right-click it and choose Open the first time.
-- `SHA256SUMS.txt` lets you check the download.
+- `SHA256SUMS-windows.txt` and `SHA256SUMS-mac.txt` let you check the download.
