@@ -1,0 +1,1233 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "amazon": {
+    "associateTag": ""
+  },
+  "note": "Prices are the Amazon prices shown on the listed review pages on the date given. They change; the weekly update refreshes them.",
+  "kinds": {
+    "gate_pressure": {
+      "label": "Gate, pressure mount",
+      "icon": "🚧",
+      "hazard": "Open doorway or bottom of stairs a crawler can get through",
+      "guide": [
+        "Measure the opening at the floor and at the top; check it fits the gate's range.",
+        "Put in extension pieces if needed, evenly on both sides.",
+        "Set the gate level, then tighten the pressure bolts until it does not move when pushed hard.",
+        "Never use a pressure gate at the top of stairs.",
+        "Test the latch closes by itself and push-test every week."
+      ]
+    },
+    "gate_wide": {
+      "label": "Gate, wide opening",
+      "icon": "🚧",
+      "hazard": "Wide opening between rooms",
+      "guide": [
+        "Measure the opening and add the extension panels the maker lists for that width.",
+        "Use the wall-mount cups for any opening over the pressure limit.",
+        "Tighten until the gate does not shift, then test the door latch."
+      ]
+    },
+    "gate_stairs_top": {
+      "label": "Gate, top of stairs (screw mount)",
+      "icon": "🪜",
+      "hazard": "Top of stairs (fall risk). Only a screw-mounted gate is safe here.",
+      "guide": [
+        "Install at the very top step, not one step down.",
+        "Screw the mounting brackets into wall studs or use the banister kit; drywall anchors alone are not enough.",
+        "Set the gate to swing away from the stairs, never over them.",
+        "Check there is no trip bar across the walkway.",
+        "Push-test hard; it must not move."
+      ]
+    },
+    "gate_retractable": {
+      "label": "Gate, retractable",
+      "icon": "🚧",
+      "hazard": "Hallway or stairs where a gate should hide away when open",
+      "guide": [
+        "Mark the two mounting points at the same height on both sides.",
+        "Screw the brackets into studs or solid wood.",
+        "Hook the mesh in and lock it; it should be tight with no sag.",
+        "At the top of stairs keep it on the landing side and lock it every time."
+      ]
+    },
+    "fence": {
+      "label": "Fireplace and area fence",
+      "icon": "🔥",
+      "hazard": "Fireplace, wood stove or area to fence off",
+      "guide": [
+        "Unfold the panels in a half-circle or wall-to-wall around the area.",
+        "Leave at least 2 ft (60 cm) of space between the fence and the fire or heat source.",
+        "Use the wall mounts so the fence cannot be pushed in.",
+        "Check the gate panel latches by itself."
+      ]
+    },
+    "fireplace_lock": {
+      "label": "Fireplace door lock",
+      "icon": "🔥",
+      "hazard": "Fireplace glass doors a child can open",
+      "guide": [
+        "Clean both glass door handles.",
+        "Stick or clamp the lock across the two handles as the maker shows.",
+        "Let any adhesive cure for 24 hours before use.",
+        "Check the doors cannot be pulled open."
+      ]
+    },
+    "outlet_plug": {
+      "label": "Outlet plugs",
+      "icon": "🔌",
+      "hazard": "Unused wall outlet",
+      "guide": [
+        "Push one plug fully into every unused outlet.",
+        "Keep spare plugs out of reach; loose plugs are a choking risk.",
+        "Pull-test: a child should not be able to pinch it out."
+      ]
+    },
+    "outlet_plate": {
+      "label": "Self-closing outlet plate",
+      "icon": "🔌",
+      "hazard": "Wall outlet used often (plugs get lost)",
+      "guide": [
+        "Turn off power to the outlet at the breaker.",
+        "Remove the old cover plate screw and plate.",
+        "Mount the self-closing plate with the screws provided.",
+        "Turn power back on and test that the shutters snap closed."
+      ]
+    },
+    "outlet_box": {
+      "label": "Outlet cover box",
+      "icon": "🔌",
+      "hazard": "Outlet with something plugged in",
+      "guide": [
+        "Unplug the devices and remove the old cover plate screw.",
+        "Mount the box base over the outlet with the longer screw provided.",
+        "Plug devices back in, route cords out of the slot and close the lid until it clicks."
+      ]
+    },
+    "power_strip": {
+      "label": "Power strip cover",
+      "icon": "🔌",
+      "hazard": "Power strip on the floor",
+      "guide": [
+        "Place the power strip inside the box.",
+        "Route each cord through the side slots.",
+        "Close the lid and mount or stick the box to the wall or floor if the maker allows."
+      ]
+    },
+    "cord_cover": {
+      "label": "Cord cover",
+      "icon": "〰️",
+      "hazard": "Loose cords along walls or floor",
+      "guide": [
+        "Measure the run and cut the channel to length.",
+        "Clean the wall, peel the backing and press the channel firmly.",
+        "Snap the cords inside and close the lid along its length."
+      ]
+    },
+    "cord_shortener": {
+      "label": "Cord shortener",
+      "icon": "〰️",
+      "hazard": "Long lamp or appliance cord a child can pull",
+      "guide": [
+        "Wind the extra cord around the spool or into the housing.",
+        "Close it until it locks.",
+        "Keep the lamp or appliance pushed back from the table edge."
+      ]
+    },
+    "blind_cord": {
+      "label": "Blind cord winder",
+      "icon": "🪟",
+      "hazard": "Window blind or curtain cord (strangulation risk)",
+      "guide": [
+        "Mount the winder or cleat high, at least 5 ft (1.6 m) from the floor.",
+        "Wrap all loose cord around it and lock or clip it.",
+        "Separate any looped cords; cut loops are safer.",
+        "Better still, move cribs and furniture away from windows."
+      ]
+    },
+    "cabinet_magnetic": {
+      "label": "Cabinet lock, magnetic",
+      "icon": "🧲",
+      "hazard": "Cabinet or drawer with chemicals, knives or breakables",
+      "guide": [
+        "Clean the inside of the cabinet door and frame with the alcohol wipe.",
+        "Use the alignment tool to place the lock on the door and the catch on the frame.",
+        "Press hard for 30 seconds and wait 24 hours before closing it.",
+        "Keep the magnetic key high and out of sight."
+      ]
+    },
+    "cabinet_sliding": {
+      "label": "Cabinet lock, sliding (knobs)",
+      "icon": "🔒",
+      "hazard": "Side-by-side cabinet doors with knobs or handles",
+      "guide": [
+        "Slide the U-shaped lock through both knobs or handles.",
+        "Push the slider in until the gap is too small to open the doors.",
+        "Test both doors."
+      ]
+    },
+    "cabinet_latch": {
+      "label": "Cabinet and drawer latch",
+      "icon": "🔒",
+      "hazard": "Drawer or cabinet door",
+      "guide": [
+        "Clean the inside surfaces.",
+        "Stick the latch so the hook catches when the door is pushed closed.",
+        "Wait 24 hours before use; test it opens about 1 in (2-3 cm) only."
+      ]
+    },
+    "strap_lock": {
+      "label": "Strap lock (fridge, oven, trash)",
+      "icon": "🔗",
+      "hazard": "Fridge, oven, dishwasher, trash can, washer or toilet lid",
+      "guide": [
+        "Clean both surfaces with the alcohol wipe.",
+        "Stick one end on the door and the other on the side, with the strap bent slightly.",
+        "Wait 24 hours before use.",
+        "Test that a child cannot press the release."
+      ]
+    },
+    "stove_knob": {
+      "label": "Stove knob cover",
+      "icon": "🍳",
+      "hazard": "Front stove knobs a child can turn",
+      "guide": [
+        "Remove nothing; slide the cover over each knob.",
+        "Snap the cover closed.",
+        "Also cook on the back burners and turn pot handles inward."
+      ]
+    },
+    "anchor": {
+      "label": "Furniture and TV anchor",
+      "icon": "📺",
+      "hazard": "Dresser, bookcase or TV that can tip over",
+      "guide": [
+        "Find a wall stud behind the furniture or TV.",
+        "Screw the wall bracket into the stud (or a rated anchor).",
+        "Screw or bolt the other bracket to the back of the furniture or TV.",
+        "Connect and tighten the strap so there is no slack.",
+        "Pull-test from the front."
+      ]
+    },
+    "corner": {
+      "label": "Corner guard",
+      "icon": "📐",
+      "hazard": "Sharp table or furniture corner at head height",
+      "guide": [
+        "Clean the corner.",
+        "Peel the backing and press the guard on for 30 seconds.",
+        "Wait a few hours before kids touch it."
+      ]
+    },
+    "edge": {
+      "label": "Edge cushion strip",
+      "icon": "📐",
+      "hazard": "Hard table edge or fireplace hearth",
+      "guide": [
+        "Measure each edge and cut the strip to length.",
+        "Stick it on with the tape provided, pressing along the whole length.",
+        "Add corner pieces at each corner."
+      ]
+    },
+    "knob_cover": {
+      "label": "Door knob cover",
+      "icon": "🚪",
+      "hazard": "Round door knob on a door to stairs, garage, bathroom or outside",
+      "guide": [
+        "Open the cover halves and snap them around the knob.",
+        "Test: an adult squeezes the side buttons to open, a toddler cannot.",
+        "Use only on doors that should stay closed."
+      ]
+    },
+    "lever_lock": {
+      "label": "Door lever lock",
+      "icon": "🚪",
+      "hazard": "Lever door handle on a door that should stay shut",
+      "guide": [
+        "Clean the door next to the lever.",
+        "Stick or screw the lock so it stops the lever from turning down.",
+        "Test the door stays closed when the lever is pushed."
+      ]
+    },
+    "pinch_guard": {
+      "label": "Door pinch guard",
+      "icon": "✋",
+      "hazard": "Door that can slam on fingers",
+      "guide": [
+        "Place the foam guard over the top or side of the door.",
+        "Check the door cannot close fully.",
+        "Move it when you want the door to close."
+      ]
+    },
+    "hinge_guard": {
+      "label": "Hinge finger guard",
+      "icon": "✋",
+      "hazard": "Gap on the hinge side of a door",
+      "guide": [
+        "Clean the door and frame on the hinge side.",
+        "Stick the strip over the gap, top to bottom.",
+        "Open and close the door fully to check it folds."
+      ]
+    },
+    "window_guard": {
+      "label": "Window guard",
+      "icon": "🪟",
+      "hazard": "Window above the ground floor a child can open or climb",
+      "guide": [
+        "Measure the window opening width.",
+        "Screw the guard into the window frame on both sides.",
+        "Keep the bars no more than 4 in (10 cm) apart.",
+        "Make sure an adult can release it quickly in a fire."
+      ]
+    },
+    "toilet_lock": {
+      "label": "Toilet lock",
+      "icon": "🚽",
+      "hazard": "Toilet lid (drowning risk)",
+      "guide": [
+        "Clean the lid and the side of the tank or bowl.",
+        "Stick the lock as shown, with the latch on the lid.",
+        "Wait 24 hours, then test the lid stays shut."
+      ]
+    },
+    "medicine_box": {
+      "label": "Medicine lock box",
+      "icon": "💊",
+      "hazard": "Medicines, vitamins or button batteries within reach",
+      "guide": [
+        "Put all medicines, vitamins and button batteries inside.",
+        "Set the code and keep it to yourself.",
+        "Store the box high, even when locked."
+      ]
+    },
+    "bath_thermo": {
+      "label": "Bath thermometer",
+      "icon": "🛁",
+      "hazard": "Bath water temperature (scald risk)",
+      "guide": [
+        "Float it in the bath before the baby goes in.",
+        "Aim for about 100°F (38°C).",
+        "Also set the water heater to 120°F (49°C) or lower."
+      ]
+    },
+    "smoke_co": {
+      "label": "Smoke and CO alarm",
+      "icon": "🚨",
+      "hazard": "Missing smoke or carbon monoxide alarm",
+      "guide": [
+        "Put one in every bedroom, outside sleeping areas and on every floor.",
+        "Mount on the ceiling or high on the wall as the maker shows.",
+        "Press the test button monthly and replace batteries yearly."
+      ]
+    },
+    "kit": {
+      "label": "Starter kit",
+      "icon": "🧰",
+      "hazard": "General starter set for a whole house",
+      "guide": [
+        "Open the kit and sort the pieces by type.",
+        "Use each piece where the room list says.",
+        "Follow the instruction sheet in the box for each piece."
+      ]
+    }
+  },
+  "products": [
+    {
+      "id": "regalo-easy-step",
+      "asin": "B001OC5UMQ",
+      "name": "Regalo Easy Step Baby Gate",
+      "kind": "gate_pressure",
+      "price": 44.98,
+      "currency": "USD",
+      "priceSeenOn": "Reviewed (no page date)",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "hallway",
+        "living",
+        "kitchen",
+        "stairs"
+      ],
+      "url": "https://www.amazon.com/dp/B001OC5UMQ",
+      "source": "starter"
+    },
+    {
+      "id": "regalo-widespan",
+      "asin": "B003VNKLHA",
+      "name": "Regalo Widespan Extra Wide Baby Gate",
+      "kind": "gate_wide",
+      "price": 59.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen",
+        "living",
+        "hallway"
+      ],
+      "url": "https://www.amazon.com/dp/B003VNKLHA",
+      "source": "starter"
+    },
+    {
+      "id": "cardinal-stairway-special",
+      "asin": "B002CGRT1S",
+      "name": "Cardinal Gates Stairway Special",
+      "kind": "gate_stairs_top",
+      "price": 99.95,
+      "currency": "USD",
+      "priceSeenOn": "Reviewed (no page date)",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "stairs"
+      ],
+      "url": "https://www.amazon.com/dp/B002CGRT1S",
+      "source": "starter"
+    },
+    {
+      "id": "dreambaby-glide-n-hide",
+      "asin": "B0DGQR1YLR",
+      "name": "Dreambaby Glide 'N Hide Retractable Gate",
+      "kind": "gate_retractable",
+      "price": 59.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "stairs",
+        "hallway"
+      ],
+      "url": "https://www.amazon.com/dp/B0DGQR1YLR",
+      "source": "starter"
+    },
+    {
+      "id": "babybond-retractable",
+      "asin": "B0BZNS2ZLL",
+      "name": "BabyBond Retractable Baby Gate",
+      "kind": "gate_retractable",
+      "price": 39.99,
+      "currency": "USD",
+      "priceSeenOn": "Findmykids, Oct 2023",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "stairs",
+        "hallway"
+      ],
+      "url": "https://www.amazon.com/dp/B0BZNS2ZLL",
+      "source": "starter"
+    },
+    {
+      "id": "regalo-super-wide-playard",
+      "asin": "B003VNKLIY",
+      "name": "Regalo Super Wide Gate and Playard",
+      "kind": "fence",
+      "price": 89.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living"
+      ],
+      "url": "https://www.amazon.com/dp/B003VNKLIY",
+      "source": "starter"
+    },
+    {
+      "id": "bonnlo-fireplace-fence",
+      "asin": "B07PHRKVGH",
+      "name": "Bonnlo 120\" Fireplace Safety Fence",
+      "kind": "fence",
+      "price": 85.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living"
+      ],
+      "url": "https://www.amazon.com/dp/B07PHRKVGH",
+      "source": "starter"
+    },
+    {
+      "id": "safety-innovations-fireplace-lock",
+      "asin": "B007IUP3NY",
+      "name": "Safety Innovations Fireplace Door Lock",
+      "kind": "fireplace_lock",
+      "price": 21.95,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living"
+      ],
+      "url": "https://www.amazon.com/dp/B007IUP3NY",
+      "source": "starter"
+    },
+    {
+      "id": "bink-dots-plugs-24",
+      "asin": "B07KDYM2WL",
+      "name": "Bink Dots Safety Plugs, 24 pack",
+      "kind": "outlet_plug",
+      "price": 6,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 24,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B07KDYM2WL",
+      "source": "starter"
+    },
+    {
+      "id": "kidco-outlet-caps-36",
+      "asin": "B0011CW4AA",
+      "name": "KidCo Electrical Outlet Caps, 36 pack",
+      "kind": "outlet_plug",
+      "price": 11.99,
+      "currency": "USD",
+      "priceSeenOn": "Reviewed (no page date)",
+      "priceUpdated": null,
+      "packCovers": 36,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B0011CW4AA",
+      "source": "starter"
+    },
+    {
+      "id": "safety-innovations-self-closing-6",
+      "asin": "B004WEKS6Q",
+      "name": "Safety Innovations Self-Closing Outlet Covers, 6 pack",
+      "kind": "outlet_plate",
+      "price": 13.95,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 6,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen",
+        "living",
+        "nursery",
+        "bedroom"
+      ],
+      "url": "https://www.amazon.com/dp/B004WEKS6Q",
+      "source": "starter"
+    },
+    {
+      "id": "mommys-helper-safe-plate",
+      "asin": "B00081J3OU",
+      "name": "Mommy's Helper Safe Plate Self-Closing Covers",
+      "kind": "outlet_plate",
+      "price": 7.95,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": false,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B00081J3OU",
+      "source": "starter"
+    },
+    {
+      "id": "wappa-outlet-box",
+      "asin": "B07V5S7M2Q",
+      "name": "Wappa Baby Outlet Cover Box",
+      "kind": "outlet_box",
+      "price": 13.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living",
+        "office",
+        "nursery",
+        "bedroom"
+      ],
+      "url": "https://www.amazon.com/dp/B07V5S7M2Q",
+      "source": "starter"
+    },
+    {
+      "id": "wappa-power-strip-cover",
+      "asin": "B09BTGPWYR",
+      "name": "Wappa Baby Power Strip Cover and Outlet Box",
+      "kind": "power_strip",
+      "price": 24.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living",
+        "office"
+      ],
+      "url": "https://www.amazon.com/dp/B09BTGPWYR",
+      "source": "starter"
+    },
+    {
+      "id": "d-line-cord-cover",
+      "asin": "B082FPMR14",
+      "name": "D-Line 6 ft Cord Cover",
+      "kind": "cord_cover",
+      "price": 16.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living",
+        "office",
+        "nursery"
+      ],
+      "url": "https://www.amazon.com/dp/B082FPMR14",
+      "source": "starter"
+    },
+    {
+      "id": "safety1st-cord-shortener",
+      "asin": "B000HKVG9C",
+      "name": "Safety 1st Outlet Cover with Cord Shortener",
+      "kind": "cord_shortener",
+      "price": 4.88,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bedroom",
+        "living",
+        "nursery"
+      ],
+      "url": "https://www.amazon.com/dp/B000HKVG9C",
+      "source": "starter"
+    },
+    {
+      "id": "iba-blind-cord-winder-4",
+      "asin": "B09HJG5LDW",
+      "name": "Iba Innovations Blind Cord Winder, 4 pack",
+      "kind": "blind_cord",
+      "price": 15.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 4,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B09HJG5LDW",
+      "source": "starter"
+    },
+    {
+      "id": "lofcrin-blind-cleats",
+      "asin": "B0B8YBDTJP",
+      "name": "Lofcrin Safety Blind Cleats",
+      "kind": "blind_cord",
+      "price": 8.99,
+      "currency": "USD",
+      "priceSeenOn": "Findmykids, Oct 2023",
+      "priceUpdated": null,
+      "packCovers": 2,
+      "packConfirmed": false,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B0B8YBDTJP",
+      "source": "starter"
+    },
+    {
+      "id": "safety1st-magnetic-locks",
+      "asin": "B076QGS4QV",
+      "name": "Safety 1st Adhesive Magnetic Lock System",
+      "kind": "cabinet_magnetic",
+      "price": 26.98,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 4,
+      "packConfirmed": false,
+      "rooms": [
+        "kitchen",
+        "bathroom",
+        "laundry"
+      ],
+      "url": "https://www.amazon.com/dp/B076QGS4QV",
+      "source": "starter"
+    },
+    {
+      "id": "jambini-magnetic-locks",
+      "asin": "B00PV6H3Z8",
+      "name": "Jambini Magnetic Cabinet Locks",
+      "kind": "cabinet_magnetic",
+      "price": 13,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 8,
+      "packConfirmed": false,
+      "rooms": [
+        "kitchen",
+        "bathroom",
+        "laundry"
+      ],
+      "url": "https://www.amazon.com/dp/B00PV6H3Z8",
+      "source": "starter"
+    },
+    {
+      "id": "adoric-sliding-locks-4",
+      "asin": "B074FW21SM",
+      "name": "Adoric Sliding Cabinet Locks, 4 pack",
+      "kind": "cabinet_sliding",
+      "price": 7.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 4,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen",
+        "bathroom",
+        "living"
+      ],
+      "url": "https://www.amazon.com/dp/B074FW21SM",
+      "source": "starter"
+    },
+    {
+      "id": "jool-u-shape-locks-4",
+      "asin": "B072N9NY33",
+      "name": "Jool Baby U-Shape Sliding Locks, 4 pack",
+      "kind": "cabinet_sliding",
+      "price": 7.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 4,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen",
+        "bathroom"
+      ],
+      "url": "https://www.amazon.com/dp/B072N9NY33",
+      "source": "starter"
+    },
+    {
+      "id": "suniry-latches-12",
+      "asin": "B079MB62SB",
+      "name": "Suniry Press-to-Open Cabinet Locks, 12 pack",
+      "kind": "cabinet_latch",
+      "price": 12.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 12,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen",
+        "bedroom",
+        "nursery",
+        "bathroom"
+      ],
+      "url": "https://www.amazon.com/dp/B079MB62SB",
+      "source": "starter"
+    },
+    {
+      "id": "jool-strap-locks-4",
+      "asin": "B075H1D1WV",
+      "name": "Jool Baby Adhesive Strap Locks, 4 pack",
+      "kind": "strap_lock",
+      "price": 12.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 4,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen",
+        "laundry",
+        "bathroom"
+      ],
+      "url": "https://www.amazon.com/dp/B075H1D1WV",
+      "source": "starter"
+    },
+    {
+      "id": "munchkin-xtraguard",
+      "asin": "B007A2ZSZ8",
+      "name": "Munchkin Xtraguard Dual Action Latches",
+      "kind": "strap_lock",
+      "price": 8.56,
+      "currency": "USD",
+      "priceSeenOn": "Reviewed (no page date)",
+      "priceUpdated": null,
+      "packCovers": 2,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen",
+        "laundry"
+      ],
+      "url": "https://www.amazon.com/dp/B007A2ZSZ8",
+      "source": "starter"
+    },
+    {
+      "id": "dreambaby-stove-knobs-5",
+      "asin": "B01MCRKYUG",
+      "name": "Dreambaby Stove Knob Covers, 5 pack",
+      "kind": "stove_knob",
+      "price": 14.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 5,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen"
+      ],
+      "url": "https://www.amazon.com/dp/B01MCRKYUG",
+      "source": "starter"
+    },
+    {
+      "id": "jool-stove-knobs-5",
+      "asin": "B07D5KVQWM",
+      "name": "Jool Baby Clear Stove Knob Covers, 5 pack",
+      "kind": "stove_knob",
+      "price": 9.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 5,
+      "packConfirmed": true,
+      "rooms": [
+        "kitchen"
+      ],
+      "url": "https://www.amazon.com/dp/B07D5KVQWM",
+      "source": "starter"
+    },
+    {
+      "id": "safety1st-tv-straps",
+      "asin": "B07H5532V6",
+      "name": "Safety 1st TV and Furniture Safety Straps",
+      "kind": "anchor",
+      "price": 9.98,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 2,
+      "packConfirmed": false,
+      "rooms": [
+        "living",
+        "nursery",
+        "bedroom"
+      ],
+      "url": "https://www.amazon.com/dp/B07H5532V6",
+      "source": "starter"
+    },
+    {
+      "id": "hangman-anti-tip",
+      "asin": "B000VW7WBC",
+      "name": "Hangman Anti-Tip Kit",
+      "kind": "anchor",
+      "price": 9.99,
+      "currency": "USD",
+      "priceSeenOn": "Reviewed (no page date)",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": false,
+      "rooms": [
+        "bedroom",
+        "nursery"
+      ],
+      "url": "https://www.amazon.com/dp/B000VW7WBC",
+      "source": "starter"
+    },
+    {
+      "id": "4our-kiddies-anchors",
+      "asin": "B08LV8D136",
+      "name": "4our Kiddies Furniture Anchors",
+      "kind": "anchor",
+      "price": 13.59,
+      "currency": "USD",
+      "priceSeenOn": "Findmykids, Oct 2023",
+      "priceUpdated": null,
+      "packCovers": 4,
+      "packConfirmed": false,
+      "rooms": [
+        "bedroom",
+        "nursery"
+      ],
+      "url": "https://www.amazon.com/dp/B08LV8D136",
+      "source": "starter"
+    },
+    {
+      "id": "skyla-tv-anchors",
+      "asin": "B07FC17272",
+      "name": "Skyla Homes TV and Furniture Anchors",
+      "kind": "anchor",
+      "price": 14.99,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 2,
+      "packConfirmed": false,
+      "rooms": [
+        "living"
+      ],
+      "url": "https://www.amazon.com/dp/B07FC17272",
+      "source": "starter"
+    },
+    {
+      "id": "jool-corner-guards-24",
+      "asin": "B07S971GXP",
+      "name": "Jool Baby Clear Corner Guards, 24 pack",
+      "kind": "corner",
+      "price": 14.98,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 24,
+      "packConfirmed": true,
+      "rooms": [
+        "living",
+        "dining",
+        "bedroom"
+      ],
+      "url": "https://www.amazon.com/dp/B07S971GXP",
+      "source": "starter"
+    },
+    {
+      "id": "calmyotis-corners",
+      "asin": "B0771L5HN5",
+      "name": "CalMyotis Corner Protectors",
+      "kind": "corner",
+      "price": 9.98,
+      "currency": "USD",
+      "priceSeenOn": "Findmykids, Oct 2023",
+      "priceUpdated": null,
+      "packCovers": 12,
+      "packConfirmed": true,
+      "rooms": [
+        "living",
+        "bedroom"
+      ],
+      "url": "https://www.amazon.com/dp/B0771L5HN5",
+      "source": "starter"
+    },
+    {
+      "id": "roving-cove-edge",
+      "asin": "B00FG6G7XM",
+      "name": "Roving Cove Edge and Corner Cushions",
+      "kind": "edge",
+      "price": 23.69,
+      "currency": "USD",
+      "priceSeenOn": "Reviewed (no page date)",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living",
+        "dining"
+      ],
+      "url": "https://www.amazon.com/dp/B00FG6G7XM",
+      "source": "starter"
+    },
+    {
+      "id": "dreambaby-bump-guard",
+      "asin": "B0BJQQL7FF",
+      "name": "Dreambaby Furniture Bump Guard Kit",
+      "kind": "edge",
+      "price": 11.73,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "living",
+        "dining"
+      ],
+      "url": "https://www.amazon.com/dp/B0BJQQL7FF",
+      "source": "starter"
+    },
+    {
+      "id": "jool-knob-covers",
+      "asin": "B071GWJX4D",
+      "name": "Jool Baby Door Knob Covers",
+      "kind": "knob_cover",
+      "price": 9.99,
+      "currency": "USD",
+      "priceSeenOn": "Reviewed (no page date)",
+      "priceUpdated": null,
+      "packCovers": 4,
+      "packConfirmed": false,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B071GWJX4D",
+      "source": "starter"
+    },
+    {
+      "id": "tuut-lever-lock",
+      "asin": "B07DKNNCH1",
+      "name": "Tuut Door Lever Lock",
+      "kind": "lever_lock",
+      "price": 13.99,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B07DKNNCH1",
+      "source": "starter"
+    },
+    {
+      "id": "jool-pinch-guards-6",
+      "asin": "B07735SH26",
+      "name": "Jool Baby Door Pinch Guards, 6 pack",
+      "kind": "pinch_guard",
+      "price": 9.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 6,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B07735SH26",
+      "source": "starter"
+    },
+    {
+      "id": "door-monkey",
+      "asin": "B004ECJWK4",
+      "name": "Door Monkey Lock and Pinch Guard",
+      "kind": "pinch_guard",
+      "price": 12.95,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bedroom",
+        "office"
+      ],
+      "url": "https://www.amazon.com/dp/B004ECJWK4",
+      "source": "starter"
+    },
+    {
+      "id": "happlife-hinge-guard",
+      "asin": "B08LBPJK71",
+      "name": "Happlife Hinge-Side Finger Guard",
+      "kind": "hinge_guard",
+      "price": 25.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B08LBPJK71",
+      "source": "starter"
+    },
+    {
+      "id": "delmoar-window-guard",
+      "asin": "B0B818Z9MG",
+      "name": "Delmoar Fixed Window Safety Guard",
+      "kind": "window_guard",
+      "price": 36.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bedroom",
+        "nursery",
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B0B818Z9MG",
+      "source": "starter"
+    },
+    {
+      "id": "waowao-window-guards",
+      "asin": "B0815XYWC3",
+      "name": "WAOWAO Window Safety Guards",
+      "kind": "window_guard",
+      "price": 68.98,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bedroom",
+        "nursery"
+      ],
+      "url": "https://www.amazon.com/dp/B0815XYWC3",
+      "source": "starter"
+    },
+    {
+      "id": "wappa-toilet-lock",
+      "asin": "B07DFWJ9J9",
+      "name": "Wappa Baby Toilet Lock",
+      "kind": "toilet_lock",
+      "price": 7.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bathroom"
+      ],
+      "url": "https://www.amazon.com/dp/B07DFWJ9J9",
+      "source": "starter"
+    },
+    {
+      "id": "homebrella-toilet-locks-2",
+      "asin": "B0D6RGJGLH",
+      "name": "HomeBrella Toilet Locks, 2 pack",
+      "kind": "toilet_lock",
+      "price": 6.99,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 2,
+      "packConfirmed": true,
+      "rooms": [
+        "bathroom"
+      ],
+      "url": "https://www.amazon.com/dp/B0D6RGJGLH",
+      "source": "starter"
+    },
+    {
+      "id": "lockabox-one",
+      "asin": "B01KVKMGBE",
+      "name": "Lockabox One Lockable Box",
+      "kind": "medicine_box",
+      "price": 39.95,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bathroom",
+        "kitchen"
+      ],
+      "url": "https://www.amazon.com/dp/B01KVKMGBE",
+      "source": "starter"
+    },
+    {
+      "id": "croydex-lockable-cabinet",
+      "asin": "B00569DG5Q",
+      "name": "Croydex Lockable Bathroom Cabinet",
+      "kind": "medicine_box",
+      "price": 67.29,
+      "currency": "USD",
+      "priceSeenOn": "Babylist, Mar 2026",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bathroom"
+      ],
+      "url": "https://www.amazon.com/dp/B00569DG5Q",
+      "source": "starter"
+    },
+    {
+      "id": "bh-bath-thermometer",
+      "asin": "B073GGVN3Q",
+      "name": "b&h Baby Bath Thermometer",
+      "kind": "bath_thermo",
+      "price": 14.44,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "bathroom"
+      ],
+      "url": "https://www.amazon.com/dp/B073GGVN3Q",
+      "source": "starter"
+    },
+    {
+      "id": "lecoolife-smoke-co-3",
+      "asin": "B0C5XG5GTS",
+      "name": "Lecoolife Smoke and CO Detector, 3 pack",
+      "kind": "smoke_co",
+      "price": 58.99,
+      "currency": "USD",
+      "priceSeenOn": "Findmykids, Oct 2023",
+      "priceUpdated": null,
+      "packCovers": 3,
+      "packConfirmed": true,
+      "rooms": [
+        "hallway",
+        "bedroom",
+        "nursery"
+      ],
+      "url": "https://www.amazon.com/dp/B0C5XG5GTS",
+      "source": "starter"
+    },
+    {
+      "id": "safety1st-essentials-kit",
+      "asin": "B00YKG2YS6",
+      "name": "Safety 1st Safety Essentials Kit, 46 pieces",
+      "kind": "kit",
+      "price": 6.74,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B00YKG2YS6",
+      "source": "starter"
+    },
+    {
+      "id": "safety1st-all-inclusive-kit",
+      "asin": "B088KB839F",
+      "name": "Safety 1st All-Inclusive Baby Proofing Kit",
+      "kind": "kit",
+      "price": 27.99,
+      "currency": "USD",
+      "priceSeenOn": "Fatherly, Sep 2021",
+      "priceUpdated": null,
+      "packCovers": 1,
+      "packConfirmed": true,
+      "rooms": [
+        "any"
+      ],
+      "url": "https://www.amazon.com/dp/B088KB839F",
+      "source": "starter"
+    }
+  ]
+}

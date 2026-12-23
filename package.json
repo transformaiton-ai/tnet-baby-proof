@@ -1,0 +1,33 @@
+{
+  "name": "tnet-baby-proof",
+  "productName": "TNet Baby Proof",
+  "version": "1.0.0",
+  "description": "Photograph each room, let your own AI plan find what to baby-proof, get the exact Amazon list, cost and install guide. Free by Transformaiton.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "author": "Transformaiton <https://transformaiton.net>",
+  "homepage": "https://transformaiton.net/tools/tnet-baby-proof",
+  "repository": "https://github.com/transformaiton-ai/tnet-baby-proof",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never",
+    "dist:linux": "electron-builder --linux AppImage --publish never",
+    "set-vendor-code": "node scripts/set-vendor-code.mjs",
+    "update-prices": "node scripts/update-prices.mjs"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "net.transformaiton.babyproof",
+    "productName": "TNet Baby Proof",
+    "files": ["src/**", "assets/**", "catalog/**", "vendor-lock.json", "package.json"],
+    "win": { "target": "nsis", "icon": "assets/icon.png" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "artifactName": "TNet-Baby-Proof-Setup-${version}-x64.${ext}" },
+    "mac": { "target": "dmg", "icon": "assets/icon.png", "artifactName": "TNet-Baby-Proof-${version}-${arch}.${ext}" },
+    "linux": { "target": "AppImage", "icon": "assets/icon.png" }
+  }
+}

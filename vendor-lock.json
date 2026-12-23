@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "algo": "scrypt",
+  "N": 131072,
+  "r": 8,
+  "p": 1,
+  "keylen": 32,
+  "salt": "hcdCNPJWHVn9nF+yspW9ww==",
+  "hash": "Cfke0V9ZDgD14MYBKW4Htm4jZLiCDevs0aJBR/sytQI=",
+  "id": "03dc5cfcb5563910",
+  "set": "2026-12-23",
+  "note": "Vendor area lock. Only a salted scrypt hash of the code is stored here. Change it with: npm run set-vendor-code"
+}
