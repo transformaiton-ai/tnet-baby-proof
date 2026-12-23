@@ -26,6 +26,7 @@ Setup github.com/transformaiton-ai/tnet-baby-proof
 | 📦 **Inventory** | 50 top baby-proofing products to start. Add any product by pasting its Amazon link, edit, delete, sync prices. |
 | 💼 **Vendor area** | For baby-proofing pros: customers, many houses, markup %, consultation fee, branded proposals, Stripe payment links. Opens with the vendor code. |
 
+![Phone photos: scan the QR code with your phone](docs/img/phone-qr.jpg)
 ![Shopping list](docs/img/room-list.jpg)
 ![House report](docs/img/house-report.jpg)
 
@@ -62,6 +63,8 @@ Baby Proof runs the same command-line tool your assistant runs, signed in with y
 | Claude Code | Your Claude plan (Pro or higher) | Claude Opus 5.6 | Marked photo |
 | Codex | Your ChatGPT plan | GPT-6.3 Astra | Marked photo + AI redraw of the room |
 | Gemini CLI | Your Google account | Your plan's default | Marked photo |
+
+![Settings: your plan, the model it asks for, and the effort setting](docs/img/ask-alo.jpg)
 
 Settings shows the plan, lets you switch, and has **Test my plan**. Effort goes from Low to Max and starts at Max. Your photos stay on your computer and go only to your AI plan.
 
