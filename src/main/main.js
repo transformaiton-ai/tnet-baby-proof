@@ -187,7 +187,7 @@ handle('amazon:read', async () => {
 
 handle('cart:open', lines => {
   const cat = catalog();
-  const tag = (cat.amazon && cat.amazon.associateTag) || '';
+  const tag = (cat.amazon && cat.amazon.tagEnabled && cat.amazon.associateTag) || '';
   const url = catalogLib.cartUrl(lines.filter(l => /^[A-Z0-9]{10}$/.test(l.asin) && l.qty > 0), tag);
   shell.openExternal(url);
   return url;
@@ -195,7 +195,7 @@ handle('cart:open', lines => {
 handle('link:open', url => { openSafe(url); return true; });
 handle('link:product', asin => {
   const cat = catalog();
-  const tag = (cat.amazon && cat.amazon.associateTag) || '';
+  const tag = (cat.amazon && cat.amazon.tagEnabled && cat.amazon.associateTag) || '';
   openSafe(catalogLib.withTag(`https://www.amazon.com/dp/${asin}`, tag));
   return true;
 });

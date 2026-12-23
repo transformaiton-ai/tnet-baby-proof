@@ -24,3 +24,4 @@ test('scan validation drops unknown products and forces a screw gate at the top 
   assert.ok(r.advice.some(a => a.includes('Pods')));
 });
 test('JSON is found inside code fences', () => { assert.deepEqual(ai.extractJson('```json\n{"a":1}\n```'), { a: 1 }); });
+test('affiliate tag ships switched off', () => { assert.equal(catalog.amazon.tagEnabled, false); });

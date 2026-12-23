@@ -137,7 +137,8 @@ const catalog = {
   amazon: {
     // Amazon Associates tag added to product and cart links. Empty = no tag. Read the README section
     // "Amazon affiliate tag" before filling it in: the Associates agreement limits links in installable apps.
-    associateTag: '',
+    associateTag: 'transformaito-20',
+    tagEnabled: false, // off until the owner turns it on
   },
   note: 'Prices are the Amazon prices shown on the listed review pages on the date given. They change; the weekly update refreshes them.',
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, { ...v, guide: GUIDES[k] }])),

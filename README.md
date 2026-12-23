@@ -98,7 +98,7 @@ The GitHub Action **Weekly price update** runs every Monday and commits new pric
 
 ## Amazon affiliate tag
 
-`catalog/catalog.json` has `"amazon": { "associateTag": "" }`. When it is filled in, product links and the cart link carry that tag. It is empty on purpose: the Amazon Associates Program Participation Requirements (section 5) do not allow Associates links in installable software except Approved Mobile Applications, so check with Amazon before turning it on.
+`catalog/catalog.json` has `"amazon": { "associateTag": "transformaito-20", "tagEnabled": false }`. When `tagEnabled` is `true`, product links and the cart link carry the tag, and every copy of the app picks that up at its next Sync. It ships switched off on purpose: the Amazon Associates Program Participation Requirements (section 5) do not allow Associates links in installable software except Approved Mobile Applications, so check with Amazon before turning it on.
 
 ## Privacy
 
