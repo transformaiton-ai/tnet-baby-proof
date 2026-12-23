@@ -1,13 +1,128 @@
 {
-  "v": 1,
-  "algo": "scrypt",
-  "N": 131072,
-  "r": 8,
-  "p": 1,
-  "keylen": 32,
-  "salt": "hcdCNPJWHVn9nF+yspW9ww==",
-  "hash": "Cfke0V9ZDgD14MYBKW4Htm4jZLiCDevs0aJBR/sytQI=",
-  "id": "03dc5cfcb5563910",
-  "set": "2026-12-23",
-  "note": "Vendor area lock. Only a salted scrypt hash of the code is stored here. Change it with: npm run set-vendor-code"
+  "v": 2,
+  "codes": [
+    {
+      "id": "868eebe5b3ca",
+      "label": "owner",
+      "N": 131072,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "nQY0muRlDzhVDHKE/yyHdg==",
+      "hash": "S6Tp9oQB9TdX1lbjCZCETMCbWYJmoIh6ZxydrZ1ZDiU=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "1b2e1b62f1d7",
+      "label": "vendor-01",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "WSzG48LsYr1KkVdXT7dnWQ==",
+      "hash": "A8MX0lwhkS8KdA3EQbuvB/oSpld+X2ZDoOaPLGOOwDM=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "4881576296c4",
+      "label": "vendor-02",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "z46KT4UKvd4xTBHTT7mCHA==",
+      "hash": "mLqmnf+8UAxdUrygaMJWx6i8hzj3RHgj/N6cmssrt3I=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "63b684942f2b",
+      "label": "vendor-03",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "iz1Hia+PUesXYFj29GQNPQ==",
+      "hash": "Tas2c862CQwiUqxXUKy55dikEhoVL8YUV3Bnn0NyuHo=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "80b76e62dafc",
+      "label": "vendor-04",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "4cgkYnrZ4mJGEg+OQCxwww==",
+      "hash": "b7EgCx7Hlt37l3TsIuGtcLmKEfJS61CGPCQaFm/fKU8=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "6a1df7e578cb",
+      "label": "vendor-05",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "BXcwHcyQ7v8V3ZixfdRAyw==",
+      "hash": "BLEdeZkiMcnAB5Ha8A50wcf1oX70hfNlmrLY9ds1yY8=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "32d9db8d2c13",
+      "label": "vendor-06",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "6K7KeH0tLnWhjTW/YSI7Dw==",
+      "hash": "4aTKYXCla/vECUDIZOCN1b5siZCfWJEiQdE30qkiT90=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "ce3015b382d7",
+      "label": "vendor-07",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "QiNlkj3NP8Alh9oUN1IvWw==",
+      "hash": "GMufV35wE5MUVJJQsRZr1mxm8ASA0vMrtlvyMfcPi6g=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "9961383f902b",
+      "label": "vendor-08",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "e55iJbCRSJupEMzUEEDAxw==",
+      "hash": "2lFfduezyJprDWREaIM762Jb+XdBV1YAFjXXB2GPkkI=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "ec99111928aa",
+      "label": "vendor-09",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "mLJ2h5GCZILodOzGGdgZdA==",
+      "hash": "MD/oHmOJi+wK4VwcDDMbDqb3tUoL4Dv02iPsr0ElobQ=",
+      "created": "2026-12-23"
+    },
+    {
+      "id": "7bba7a9f8285",
+      "label": "vendor-10",
+      "N": 16384,
+      "r": 8,
+      "p": 1,
+      "keylen": 32,
+      "salt": "2Dy+EpJSi5Uw1ONeLLeEaw==",
+      "hash": "m8tmxxzT0Fs+OK3V/zaKqwb7g0zutBspzReghhnmyUs=",
+      "created": "2026-12-23"
+    }
+  ],
+  "note": "Vendor area lock. Only salted scrypt hashes are stored here, never the codes. Manage with: npm run vendor-codes",
+  "id": "67dc1f735baccb0f"
 }

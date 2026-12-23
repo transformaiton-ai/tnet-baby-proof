@@ -73,19 +73,22 @@ Press **VENDOR LOGIN** at the top right and type the vendor code. Then you get:
 - **Proposal:** a branded page and PDF with the plan room by room, the price per room and the total. Your cost and markup never show.
 - **Stripe:** paste your own restricted Stripe key (Products, Prices and Payment Links: Write; Checkout Sessions: Read). Baby Proof makes a payment link for the exact total. The key is encrypted on your computer and sent only to Stripe. Or use a pay-what-you-want Stripe link instead.
 
-### Changing the vendor code (owner only)
+### Vendor codes (owner only)
 
-The code is never stored anywhere. `vendor-lock.json` holds only a salted scrypt hash of it. To set a new code:
+Codes are never stored anywhere. `vendor-lock.json` holds only salted scrypt hashes: the owner's code plus one code for each vendor. Every copy of the app reads the newest `vendor-lock.json` from this repo at vendor login and at each start, so changes work right away.
 
 ```
 npm install
-npm run set-vendor-code
+npm run vendor-codes -- add 5          # make 5 new vendor codes (shown once, save them)
+npm run vendor-codes -- list           # see which codes exist (no codes shown)
+npm run vendor-codes -- remove vendor-03   # switch one vendor's code off
+npm run vendor-codes -- set-owner      # change the owner's code
 git add vendor-lock.json
-git commit -m "New vendor code"
+git commit -m "Vendor codes"
 git push
 ```
 
-Every copy of the app reads the newest `vendor-lock.json` from this repo at vendor login, so the new code works right away and the old one stops working. Use a long code (12+ mixed characters): the app is open source, so a short number can be guessed from the hash with enough computer time, and anyone can edit their own copy of the code.
+Each computer remembers the code that unlocked it. A removed code locks that computer again at its next start. The app works without a server, so it cannot stop someone from typing the same code on a second computer; remove the code if that happens. The app is open source, so use long codes: a short number can be guessed from its hash with enough computer time.
 
 ## Prices and the weekly update
 

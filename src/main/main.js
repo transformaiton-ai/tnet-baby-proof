@@ -60,7 +60,7 @@ async function smokeTest() {
   try {
     const cat = catalog(); report.catalog = { products: cat.products.length, kinds: Object.keys(cat.kinds).length };
     const lock = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'vendor-lock.json'), 'utf8'));
-    report.vendorLock = { algo: lock.algo, N: lock.N, id: lock.id };
+    report.vendorLock = { codes: (lock.codes || [lock]).length, id: lock.id };
     const wrong = await vendor.check('definitely-not-the-code', APP_DIR); report.vendorRejectsWrongCode = !wrong.ok;
     report.plans = Object.fromEntries(Object.entries(planStatus()).map(([k, v]) => [k, v.found]));
     report.cartUrl = catalogLib.cartUrl([{ asin: 'B07KDYM2WL', qty: 2 }], '');
