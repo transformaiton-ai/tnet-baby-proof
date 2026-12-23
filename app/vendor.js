@@ -10,7 +10,7 @@ const { REPO_RAW } = require('./catalog');
 
 async function getLock(appDir) {
   try {
-    const res = await fetch(`${REPO_RAW}/vendor-lock.json?t=${Date.now()}`, { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`${REPO_RAW}/app/vendor-lock.json?t=${Date.now()}`, { signal: AbortSignal.timeout(8000) });
     if (res.ok) {
       const lock = await res.json();
       if (lock && (Array.isArray(lock.codes) || (lock.hash && lock.salt))) return lock;

@@ -1,0 +1,64 @@
+name: Check
+# Installs Baby Proof the way customers do (the setup command's installer, no EXE) on real Windows and
+# macOS machines, then runs the installed app's self-check and the AI-plan bridge check.
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Unit tests
+        run: npm test
+      - name: AI plan bridge (real Claude Code, Codex and Gemini CLI, nobody signed in)
+        run: |
+          npm install -g @anthropic-ai/claude-code @openai/codex @google/gemini-cli
+          node test/plans-check.js
+      - name: Install with the setup installer
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -NoLaunch -Ai claude
+      - name: Installed app self-check
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "$env:USERPROFILE\.transformaiton\runtime\*\electron.exe" | Select-Object -First 1
+          $app = "$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof"
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\TNet Baby Proof.lnk")) { throw 'No Desktop shortcut' }
+          Get-Content "$env:USERPROFILE\.transformaiton\config\tnet-baby-proof.json"
+          Start-Process -FilePath $exe.FullName -ArgumentList "`"$app`"", '--smoke-test' -Wait
+          $r = Get-Content "$env:APPDATA\TNet Baby Proof\smoke-test.json" -Raw
+          $r
+          $j = $r | ConvertFrom-Json
+          if (-not $j.ok -or $j.setupAi -ne 'claude') { throw 'Self-check failed' }
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof\install.ps1" -Uninstall
+          if (Test-Path "$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof") { throw 'App folder still there' }
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Unit tests
+        run: npm test
+      - name: Install with the setup installer
+        run: bash install.sh --no-launch --ai codex
+      - name: Installed app self-check
+        run: |
+          EXE="$(ls -d $HOME/.transformaiton/runtime/*/Electron.app)/Contents/MacOS/Electron"
+          "$EXE" "$HOME/.transformaiton/apps/tnet-baby-proof" --smoke-test | tee smoke.txt
+          grep -q '"ok":true' smoke.txt
+          grep -q '"setupAi":"chatgpt"' smoke.txt
+          test -e "$HOME/Desktop/TNet Baby Proof.app"
+      - name: Uninstall
+        run: |
+          bash "$HOME/.transformaiton/apps/tnet-baby-proof/install.sh" --uninstall
+          test ! -e "$HOME/.transformaiton/apps/tnet-baby-proof"

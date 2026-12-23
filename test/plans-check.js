@@ -1,6 +1,6 @@
 // Real-machine check of the AI bridge: finds each plan's tool and runs a tiny prompt.
 // In CI nobody is signed in, so each should fail with the friendly "not signed in" style message, not a crash.
-const ai = require('../src/main/ai');
+const ai = require('../app/ai');
 (async () => {
   let bad = 0;
   for (const plan of Object.keys(ai.PLANS)) {

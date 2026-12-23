@@ -1,0 +1,20 @@
+{
+  "id": "tnet-baby-proof",
+  "name": "TNet Baby Proof",
+  "version": "2.0.0",
+  "description": "Photograph each room; your own AI plan finds what to baby-proof and makes the Amazon list, cost and install guide",
+  "repo": "transformaiton-ai/tnet-baby-proof",
+  "help": "https://www.transformaiton.net/tools/tnet-baby-proof",
+  "app": "app",
+  "electron": "45.6.0",
+  "iconWin": "build/icon.ico",
+  "iconPng": "build/icon.png",
+  "afterInstall": [
+    "TNet Baby Proof is open, and there is a shortcut on the Desktop. ALO, the robot, walks them through it.",
+    "It uses the AI plan of the assistant that installed it (Claude Code = their Claude plan, Codex = their ChatGPT plan). No API key.",
+    "Add a room, then add photos from the computer or press Phone photos and scan the QR code to take them with a phone or iPad on the same Wi-Fi.",
+    "Press Scan room. Effort starts at Max for the most careful scan; Settings can lower it to save time and plan usage.",
+    "Report shows every product, the total cost and a one-click Amazon cart. Install has a step-by-step guide per product.",
+    "Help: https://www.transformaiton.net/tools/tnet-baby-proof"
+  ]
+}

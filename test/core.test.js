@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const cat = require('../src/main/catalog');
-const ai = require('../src/main/ai');
-const catalog = require('../catalog/catalog.json');
+const cat = require('../app/catalog');
+const ai = require('../app/ai');
+const catalog = require('../app/catalog/catalog.json');
 
 test('catalog has 50 products with valid ASINs and kinds', () => {
   assert.equal(catalog.products.length, 50);
@@ -25,3 +25,37 @@ test('scan validation drops unknown products and forces a screw gate at the top 
 });
 test('JSON is found inside code fences', () => { assert.deepEqual(ai.extractJson('```json\n{"a":1}\n```'), { a: 1 }); });
 test('affiliate tag ships switched off', () => { assert.equal(catalog.amazon.tagEnabled, false); });
+
+test('effort levels map to each tool', () => {
+  assert.equal(ai.effortFor('claude', 'max'), 'max');
+  assert.equal(ai.effortFor('chatgpt', 'max'), 'xhigh');
+  assert.equal(ai.effortFor('chatgpt', 'low'), 'low');
+  assert.equal(ai.effortFor('gemini', 'max'), null);
+  assert.equal(ai.effortFor('claude', 'silly'), null);
+});
+test('errors are sorted so only a missing model or effort steps down', () => {
+  assert.equal(ai.classify({ out: '', err: 'Error: model claude-opus-5-6 is not available on your plan' }), 'unsupported');
+  assert.equal(ai.classify({ out: '', err: 'Please run /login' }), 'auth');
+  assert.equal(ai.classify({ out: '', err: '429 rate limit reached' }), 'limit');
+  assert.equal(ai.classify({ out: '', err: 'something else broke' }), 'other');
+});
+test('phone page needs the key and takes only JPEGs for known rooms', async t => {
+  const { PhoneServer, lanAddress } = require('../app/phone');
+  if (!lanAddress()) return t.skip('no network address on this machine');
+  const got = [];
+  const s = new PhoneServer({ pagePath: require('node:path').join(__dirname, '..', 'app', 'web', 'phone.html'), rooms: () => [{ id: 'r1', name: 'Kitchen', photos: [] }], onPhoto: async (id, buf) => { got.push([id, buf.length]); return 'Kitchen'; } });
+  const info = await s.start();
+  try {
+    assert.equal((await fetch(info.url)).status, 200);
+    assert.equal((await fetch(info.url.replace(/[^/]+$/, 'x'.repeat(24)))).status, 404);
+    const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(100)]);
+    assert.equal((await fetch(info.url + '/upload?room=r1', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: jpeg })).status, 200);
+    assert.equal((await fetch(info.url + '/upload?room=nope', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: jpeg })).status, 400);
+    assert.equal((await fetch(info.url + '/upload?room=r1', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: Buffer.from('hello') })).status, 415);
+    assert.deepEqual(got, [['r1', 104]]);
+  } finally { s.stop(); }
+});
+test('versions match for the updater', () => {
+  const m = require('../tnet.json'), pkg = require('../app/package.json');
+  assert.equal(m.version, pkg.version); assert.equal(pkg.name, m.id); assert.equal(m.app, 'app');
+});

@@ -5,10 +5,25 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+// model: the strongest model we ask for first. If the user's plan doesn't offer it, we fall back to the
+// plan's own default model and tell the user (see askBest).
 const PLANS = {
-  claude: { label: 'Claude plan', bin: 'claude', install: 'irm https://claude.ai/install.ps1 | iex', installMac: 'curl -fsSL https://claude.ai/install.sh | bash', signIn: 'claude', canDraw: false },
-  chatgpt: { label: 'ChatGPT plan', bin: 'codex', install: 'npm install -g @openai/codex', installMac: 'npm install -g @openai/codex', signIn: 'codex login', canDraw: true },
-  gemini: { label: 'Gemini (Google account)', bin: 'gemini', install: 'npm install -g @google/gemini-cli', installMac: 'npm install -g @google/gemini-cli', signIn: 'gemini', canDraw: false },
+  claude: { label: 'Claude plan', via: 'Claude Code', bin: 'claude', install: 'irm https://claude.ai/install.ps1 | iex', installMac: 'curl -fsSL https://claude.ai/install.sh | bash', signIn: 'claude', canDraw: false,
+    model: 'claude-opus-5-6', modelLabel: 'Claude Opus 5.6', fallbackModel: 'opus' },
+  chatgpt: { label: 'ChatGPT plan', via: 'Codex', bin: 'codex', install: 'npm install -g @openai/codex', installMac: 'npm install -g @openai/codex', signIn: 'codex login', canDraw: true,
+    model: 'gpt-6.3-astra', modelLabel: 'GPT-6.3 Astra' },
+  gemini: { label: 'Gemini (Google account)', via: 'Gemini CLI', bin: 'gemini', install: 'npm install -g @google/gemini-cli', installMac: 'npm install -g @google/gemini-cli', signIn: 'gemini', canDraw: false,
+    model: '', modelLabel: 'Gemini (your plan\'s default)' },
+};
+
+// Effort levels shown in Settings. Max is the default: the most careful scan.
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+// Codex calls its top level xhigh; Claude Code has a separate max.
+const effortFor = (plan, effort) => {
+  if (!EFFORTS.includes(effort)) return null;
+  if (plan === 'claude') return effort;
+  if (plan === 'chatgpt') return effort === 'max' ? 'xhigh' : effort;
+  return null; // Gemini CLI has no effort setting
 };
 
 function candidates(bin) {
@@ -71,23 +86,33 @@ function cleanEnv() {
   return { ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', GEMINI_API_KEY: '', GOOGLE_API_KEY: '', CLAUDECODE: '' };
 }
 
-function explainFailure(plan, res) {
+function classify(res) {
   const text = (res.err + '\n' + res.out).toLowerCase();
+  if (/rate limit|usage limit|quota|too many requests|limit reached/.test(text)) return 'limit';
+  if (/(model|effort|reasoning)/.test(text) && /(not (found|supported|available|allowed)|invalid|unknown|unsupported|does not exist|no access|isn't available|is not available|not recognized|unrecognized)/.test(text)) return 'unsupported';
+  if (/log ?in|sign ?in|not authenticated|unauthori[sz]ed|auth|credential|\/login/.test(text)) return 'auth';
+  return 'other';
+}
+
+function explainFailure(plan, res) {
   const p = PLANS[plan];
-  if (/log ?in|sign ?in|not authenticated|unauthori[sz]ed|auth|credential|\/login/.test(text)) {
-    return `Your ${p.label} is not signed in on this computer. Open a terminal, type ${p.signIn} and sign in, then try again.`;
-  }
-  if (/rate limit|usage limit|quota|too many requests|limit reached/.test(text)) {
-    return `Your ${p.label} hit its usage limit for now. Try again later, or pick another plan in Settings.`;
-  }
+  const kind = classify(res);
+  if (kind === 'auth') return `Your ${p.label} is not signed in on this computer. Open a terminal, type ${p.signIn} and sign in, then try again.`;
+  if (kind === 'limit') return `Your ${p.label} hit its usage limit for now. Try again later, or lower the effort in Settings.`;
   const last = (res.err || res.out).trim().split('\n').slice(-3).join(' ').slice(0, 300);
   return `The ${p.label} tool stopped with an error: ${last || 'no details'}`;
+}
+
+function failure(plan, res) {
+  const e = new Error(explainFailure(plan, res));
+  e.kind = classify(res);
+  return e;
 }
 
 function tempDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'babyproof-')); }
 
 // ---------- Ask: text + photos in, text out ----------
-async function ask(plan, { prompt, photos = [], model }) {
+async function ask(plan, { prompt, photos = [], model, effort, timeoutMs }) {
   const file = findBin(plan);
   if (!file) throw new Error(`I can't find the ${PLANS[plan].label} tool on this computer. Open Settings and follow the 2 setup steps.`);
   const dir = tempDir();
@@ -97,25 +122,31 @@ async function ask(plan, { prompt, photos = [], model }) {
       content.push({ type: 'text', text: prompt });
       const msg = JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
       const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
-        '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--model', model || 'sonnet'];
-      const res = await run(file, args, { input: msg, cwd: dir, env: cleanEnv() });
+        '--tools', '', '--strict-mcp-config', '--setting-sources', ''];
+      if (model) args.push('--model', model);
+      const eff = effortFor(plan, effort);
+      if (eff) args.push('--effort', eff);
+      const res = await run(file, args, { input: msg, cwd: dir, env: cleanEnv(), timeoutMs });
       let result = null, isError = false;
       for (const line of res.out.split('\n')) {
         try { const j = JSON.parse(line); if (j.type === 'result') { result = j.result; isError = !!j.is_error; } } catch {}
       }
-      if (result == null || isError) throw new Error(explainFailure(plan, { ...res, out: res.out + (result || '') }));
+      if (result == null || isError) throw failure(plan, { ...res, out: res.out + (result || '') });
       return result;
     }
     if (plan === 'chatgpt') {
       const outFile = path.join(dir, 'answer.txt');
       const args = ['exec', '--skip-git-repo-check', '--sandbox', 'read-only', '--color', 'never', '--ephemeral',
         '-C', dir, '-o', outFile];
+      if (model) args.push('-m', model);
+      const eff = effortFor(plan, effort);
+      if (eff) args.push('--effort', eff);
       for (const p of photos) args.push(`--image=${p}`);
       args.push('-');
-      const res = await run(file, args, { input: prompt, cwd: dir, env: cleanEnv() });
+      const res = await run(file, args, { input: prompt, cwd: dir, env: cleanEnv(), timeoutMs });
       let text = '';
       try { text = fs.readFileSync(outFile, 'utf8'); } catch {}
-      if (!text.trim()) throw new Error(explainFailure(plan, res));
+      if (!text.trim()) throw failure(plan, res);
       return text;
     }
     if (plan === 'gemini') {
@@ -125,10 +156,10 @@ async function ask(plan, { prompt, photos = [], model }) {
       const short = `Follow @instructions.md exactly. ${refs.length ? 'The photos are ' + refs.join(' ') + ' in that order (photo index 0 is the first).' : ''}`;
       const args = ['-p', short, '-o', 'json', '--approval-mode', 'plan', '--skip-trust'];
       if (model) args.push('-m', model);
-      const res = await run(file, args, { cwd: dir, env: cleanEnv() });
+      const res = await run(file, args, { cwd: dir, env: cleanEnv(), timeoutMs });
       let text = res.out;
       try { const j = JSON.parse(res.out); if (j && typeof j.response === 'string') text = j.response; } catch {}
-      if (!text.trim() || res.code !== 0 && !/\{/.test(text)) throw new Error(explainFailure(plan, res));
+      if (!text.trim() || res.code !== 0 && !/\{/.test(text)) throw failure(plan, res);
       return text;
     }
     throw new Error('Unknown AI plan.');
@@ -137,11 +168,39 @@ async function ask(plan, { prompt, photos = [], model }) {
   }
 }
 
-async function test(plan, model) {
+// Ask with the strongest model and the chosen effort. If the plan says it doesn't offer that model or
+// effort, step down (plan's fallback model, then its default model, then no effort setting) and report
+// what was used, so the app can tell the user.
+async function askBest(plan, { prompt, photos, effort = 'max', timeoutMs }) {
+  const p = PLANS[plan];
+  const tries = [];
+  const add = (model, eff) => { if (!tries.some(t => t.model === model && t.effort === eff)) tries.push({ model, effort: eff }); };
+  add(p.model || '', effort);
+  if (p.fallbackModel) add(p.fallbackModel, effort);
+  add('', effort);
+  add('', null);
+  let last;
+  for (const t of tries) {
+    try {
+      const text = await ask(plan, { prompt, photos, model: t.model, effort: t.effort, timeoutMs });
+      const used = { model: t.model || 'default', effort: t.effort || 'default' };
+      let note = '';
+      if (t.model !== (p.model || '')) note = `Your ${p.label} doesn't offer ${p.modelLabel}, so I used ${t.model === 'opus' ? 'the newest Opus it has' : 'its default model'}.`;
+      if (t.effort !== effort && effort) note += (note ? ' ' : '') + `It also didn't take the ${effort} effort setting, so I used its normal effort.`;
+      return { text, used, note };
+    } catch (e) {
+      last = e;
+      if (e.kind !== 'unsupported') throw e;
+    }
+  }
+  throw last;
+}
+
+async function test(plan, effort) {
   const t = Date.now();
-  const text = await ask(plan, { prompt: 'Reply with exactly the word READY and nothing else.', model });
-  if (!/ready/i.test(text)) throw new Error(`The ${PLANS[plan].label} answered, but not as expected: ${text.slice(0, 120)}`);
-  return { ok: true, seconds: Math.round((Date.now() - t) / 1000) };
+  const r = await askBest(plan, { prompt: 'Reply with exactly the word READY and nothing else.', effort: 'low' });
+  if (!/ready/i.test(r.text)) throw new Error(`The ${PLANS[plan].label} answered, but not as expected: ${r.text.slice(0, 120)}`);
+  return { ok: true, seconds: Math.round((Date.now() - t) / 1000), note: r.note, used: r.used };
 }
 
 // ---------- Room scan ----------
@@ -227,14 +286,36 @@ function validateScan(raw, catalog, photoCount) {
   return { summary: String(raw.summary || '').slice(0, 600), hazards, advice };
 }
 
-async function scanRoom(plan, { room, catalog, photoPaths, model }) {
+async function scanRoom(plan, { room, catalog, photoPaths, effort }) {
   const prompt = scanPrompt({ room, catalog, photoCount: photoPaths.length });
   let lastErr;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const text = await ask(plan, { prompt: attempt ? prompt + '\n\nYour last answer was not valid JSON. Answer with ONLY the JSON object.' : prompt, photos: photoPaths, model });
-    try { return validateScan(extractJson(text), catalog, photoPaths.length); } catch (e) { lastErr = e; }
+    const r = await askBest(plan, { prompt: attempt ? prompt + '\n\nYour last answer was not valid JSON. Answer with ONLY the JSON object.' : prompt, photos: photoPaths, effort, timeoutMs: 20 * 60000 });
+    try { return { ...validateScan(extractJson(r.text), catalog, photoPaths.length), used: r.used, note: r.note }; } catch (e) { lastErr = e; }
   }
   throw lastErr;
+}
+
+// ---------- Alo chat ----------
+function chatPrompt(history, context) {
+  const lines = history.slice(-12).map(m => `${m.role === 'user' ? 'Parent' : 'Alo'}: ${m.text}`).join('\n');
+  return `You are Alo, the friendly robot helper inside TNet Baby Proof, a free app by Transformaiton.net that helps parents baby-proof their home.
+Answer the parent's last message in 1 to 4 short, warm, plain sentences. Be practical and specific. A little humor is fine.
+You help with baby-proofing questions, the products in their list, how to install them, and how to use the app
+(add rooms, add photos from the computer or from a phone with the QR code, Scan room, Report, Install, Inventory, Settings).
+For anything medical or an emergency, tell them to call their doctor or 911. Never invent prices; prices are in the app.
+
+What the app knows about their house right now:
+${context}
+
+Conversation:
+${lines}
+Alo:`;
+}
+
+async function chat(plan, { history, context, effort }) {
+  const r = await askBest(plan, { prompt: chatPrompt(history, context), effort: effort === 'max' || effort === 'xhigh' ? 'medium' : effort, timeoutMs: 5 * 60000 });
+  return { text: r.text.trim().replace(/^Alo:\s*/i, ''), note: r.note };
 }
 
 // ---------- After picture (ChatGPT plan only, through Codex's built-in image tool) ----------
@@ -256,7 +337,7 @@ function newestImage(dirs, since) {
   return best && best.p;
 }
 
-async function makeover(plan, { photoPath, items, roomName }) {
+async function makeover(plan, { photoPath, items, roomName, effort }) {
   if (plan !== 'chatgpt') throw new Error('Only a ChatGPT plan can redraw a photo without an API key. The marked photo shows where everything goes.');
   const file = findBin(plan);
   if (!file) throw new Error('I can\'t find Codex (the ChatGPT plan tool) on this computer. Open Settings for the setup steps.');
@@ -270,9 +351,14 @@ Only add these baby-proofing products, installed where described, looking realis
 ${list}
 Save the edited image as after.png in the current folder. Then reply with the word DONE.`;
     const out = path.join(dir, 'answer.txt');
-    const args = ['exec', '--skip-git-repo-check', '--sandbox', 'workspace-write', '--color', 'never', '--ephemeral',
-      '--enable', 'image_generation', '-C', dir, '-o', out, `--image=${photoPath}`, '-'];
-    const res = await run(file, args, { input: prompt, cwd: dir, env: cleanEnv(), timeoutMs: 420000 });
+    const base = ['exec', '--skip-git-repo-check', '--sandbox', 'workspace-write', '--color', 'never', '--ephemeral',
+      '--enable', 'image_generation', '-C', dir, '-o', out];
+    const tail = [`--image=${photoPath}`, '-'];
+    const eff = effortFor(plan, effort);
+    let res = await run(file, [...base, '-m', PLANS.chatgpt.model, ...(eff ? ['--effort', eff] : []), ...tail], { input: prompt, cwd: dir, env: cleanEnv(), timeoutMs: 15 * 60000 });
+    if (res.code !== 0 && classify(res) === 'unsupported') {
+      res = await run(file, [...base, ...tail], { input: prompt, cwd: dir, env: cleanEnv(), timeoutMs: 15 * 60000 });
+    }
     const codexHome = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
     const img = newestImage([dir, path.join(codexHome, 'generated_images')], since);
     if (!img) {
@@ -298,4 +384,4 @@ PAGE TEXT:
 ${pageText.slice(0, 12000)}`;
 }
 
-module.exports = { PLANS, findBin, ask, test, scanRoom, makeover, extractJson, productPagePrompt, validateScan, scanPrompt };
+module.exports = { PLANS, EFFORTS, effortFor, classify, findBin, ask, askBest, test, scanRoom, chat, makeover, extractJson, productPagePrompt, validateScan, scanPrompt };

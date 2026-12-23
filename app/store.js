@@ -17,8 +17,9 @@ class Store {
     return {
       version: 1,
       settings: {
-        plan: 'claude',          // claude | chatgpt | gemini
-        claudeModel: 'sonnet',
+        plan: 'claude',          // claude | chatgpt | gemini (set by the setup command on first start)
+        installedWith: null,
+        effort: 'max',           // low | medium | high | xhigh | max
         markup: 100,             // percent added on top of cost (100 = double)
         consultFee: 0,
         businessName: '',

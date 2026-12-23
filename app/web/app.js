@@ -14,6 +14,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => '$' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const uid = p => p + '_' + Math.random().toString(16).slice(2, 10) + Date.now().toString(16).slice(-4);
+const EFFORT_LABELS = [['max', 'Max (most careful, default)'], ['xhigh', 'Extra high'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low (fastest)']];
+const effortLabel = k => ({ max: 'Max', xhigh: 'Extra high', high: 'High', medium: 'Medium', low: 'Low' }[k] || 'Max');
 const photoUrl = file => 'bp-photo://p/' + encodeURIComponent(file);
 async function call(name, ...args) { return window.bp.call(name, ...args); }
 
@@ -191,16 +193,18 @@ function viewRoom() {
   <div class="photos">
     ${r.photos.map((p, i) => `<div class="photo-thumb ${p === photo ? 'sel' : ''}" style="background-image:url('${photoUrl(p.file)}')" data-photo="${i}"><span class="n">${i + 1}</span><button class="x" data-delphoto="${i}" title="Remove photo">✕</button></div>`).join('')}
     <div class="drop" id="drop" data-act="addPhotos">＋ Add photos<br>or drop here</div>
+    <div class="drop phone" data-act="phonePhotos">📱 Phone photos<br><span class="small">scan a QR code</span></div>
   </div>
   <div class="row" style="margin-top:16px">
-    <button class="btn primary big" data-act="scan" ${r.photos.length && !S.busy.scan ? '' : 'disabled'}>${S.busy.scan ? '<span class="spinner"></span> Scanning...' : (r.scan ? '🔁 Scan again' : '🔍 Scan this room')}</button>
-    <span class="small">${plan.found ? 'Uses your ' + esc(plan.label) + '. Photos go only to your AI plan.' : '⚠️ Set up your AI plan in Settings first.'}</span>
+    <button class="btn primary big" data-act="scan" ${r.photos.length && !S.busy.scan ? '' : 'disabled'}>${S.busy.scan ? '<span class="spinner"></span> Scanning' + (S.data.settings.effort === 'max' || S.data.settings.effort === 'xhigh' ? ' carefully (a few minutes)...' : '...') : (r.scan ? '🔁 Scan again' : '🔍 Scan this room')}</button>
+    <span class="small">${plan.found ? `Uses your ${esc(plan.label)} (${esc(plan.model)}) at ${esc(effortLabel(S.data.settings.effort))} effort. Photos go only to your AI plan.` : '⚠️ Set up your AI plan in Settings first.'}</span>
   </div>
+  ${r.scan && r.scan.note ? `<p class="note">${esc(r.scan.note)}</p>` : ''}
   ${photo && r.scan ? `
   <h2>Where each fix goes</h2>
   <div class="row" style="margin-bottom:10px">
     <div class="toggle"><button class="${!S.showAfter || !after ? 'on' : ''}" data-act="showBefore">📍 Marked photo</button><button class="${S.showAfter && after ? 'on' : ''}" data-act="showAfter" ${after ? '' : 'disabled'}>✨ AI makeover</button></div>
-    ${plan.canDraw ? `<button class="btn" data-act="makeover" ${S.busy.makeover ? 'disabled' : ''}>${S.busy.makeover ? '<span class="spinner dark"></span> Drawing (about a minute)...' : (after ? 'Redraw makeover' : '✨ Draw AI makeover')}</button>` : `<span class="small">AI makeover needs a ChatGPT plan (Settings). The marked photo works on every plan.</span>`}
+    ${plan.canDraw ? `<button class="btn" data-act="makeover" ${S.busy.makeover ? 'disabled' : ''}>${S.busy.makeover ? '<span class="spinner dark"></span> Drawing (a few minutes)...' : (after ? 'Redraw makeover' : '✨ Draw AI makeover')}</button>` : `<span class="small">AI makeover needs a ChatGPT plan (Settings). The marked photo works on every plan.</span>`}
   </div>
   <div class="stage"><img src="${photoUrl((S.showAfter && after) ? after.file : photo.file)}" alt="">${(S.showAfter && after) ? '' : `<div class="pinlayer">${pinsHtml(r, r.photos.indexOf(photo))}</div>`}</div>
   ${(S.showAfter && after) ? '<p class="note">AI illustration of the room with the products installed. It can move small things; use the marked photo for exact spots.</p>' : ''}
@@ -293,7 +297,7 @@ function viewInventory() {
 
 function planBox(key) {
   const p = S.plans[key]; const on = S.data.settings.plan === key;
-  return `<div class="plan-opt ${on ? 'on' : ''}" data-plan="${key}"><input type="radio" ${on ? 'checked' : ''}><div style="flex:1"><div class="t">${esc(p.label)} ${p.canDraw ? '<span class="badge">can draw makeovers</span>' : ''}</div>
+  return `<div class="plan-opt ${on ? 'on' : ''}" data-plan="${key}"><input type="radio" ${on ? 'checked' : ''}><div style="flex:1"><div class="t">${esc(p.label)} <span class="small">via ${esc(p.via)} · ${esc(p.model)}</span> ${p.canDraw ? '<span class="badge">can draw makeovers</span>' : ''} ${S.installedWith === key ? '<span class="badge amber">installed with this</span>' : ''}</div>
   <div class="status"><span class="dot ${p.found ? 'ok' : 'bad'}"></span>${p.found ? 'Installed on this computer' : 'Not installed yet'}</div>
   ${on ? `<div class="small" style="margin-top:8px">Step 1, install (one time) in ${S.platform === 'win32' ? 'PowerShell' : 'Terminal'}:</div><div class="code-box"><span>${esc(p.install)}</span><button data-copy="${esc(p.install)}">Copy</button></div>
   <div class="small">Step 2, sign in with your plan: type this, then follow the browser steps:</div><div class="code-box"><span>${esc(p.signIn)}</span><button data-copy="${esc(p.signIn)}">Copy</button></div>
@@ -306,8 +310,9 @@ function viewSettings() {
   const s = S.data.settings;
   return `<h1>Settings</h1><p class="sub">Baby Proof uses the AI plan you already pay for. No API key, nothing to buy from us.</p>
   <div class="card" style="max-width:760px"><h3>Your AI plan</h3>${['claude', 'chatgpt', 'gemini'].map(planBox).join('')}
-  ${s.plan === 'claude' ? `<div class="field"><label>Claude model</label><select id="claudeModel"><option value="sonnet" ${s.claudeModel === 'sonnet' ? 'selected' : ''}>Sonnet (fast, recommended)</option><option value="opus" ${s.claudeModel === 'opus' ? 'selected' : ''}>Opus (most careful, slower)</option></select></div>` : ''}
-  <p class="note">Room photos stay on this computer and go only to the AI plan you pick. Claude and Gemini plans scan and mark photos; only a ChatGPT plan can also draw the "after" makeover without an API key.</p></div>
+  <div class="field"><label>Effort</label><select id="effort">${EFFORT_LABELS.map(([k, l]) => `<option value="${k}" ${s.effort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+  <div class="small">Max is the most careful scan and uses the strongest model your plan has. Lower effort is faster and uses less of your plan.</div></div>
+  <p class="note">Baby Proof asks for ${esc(S.plans[s.plan] ? S.plans[s.plan].model : '')} first. If your plan doesn't offer it, it uses the best model your plan has and tells you. Room photos stay on this computer and go only to the AI plan you pick. Only a ChatGPT plan can also draw the "after" picture; on Claude and Gemini plans the marked photo shows where each fix goes.</p></div>
   <div class="card" style="max-width:760px;margin-top:16px"><h3>About</h3><p class="small">TNet Baby Proof v${esc(S.version)} · Free and open source (MIT) · <a href="#" data-link="https://github.com/transformaiton-ai/tnet-baby-proof">GitHub</a> · <a href="#" data-link="https://transformaiton.net/tools/tnet-baby-proof">Help page</a></p>
   <p class="small">Baby Proof suggests products; it is not a professional safety inspection. Always follow each maker's instructions and supervise your child.</p></div>`;
 }
@@ -515,9 +520,9 @@ function customerForm(c, isNew) {
 }
 
 function onboarding() {
-  modal(`<div style="text-align:center"><img src="../../assets/alo.png" style="width:90px"><h1>Welcome to Baby Proof</h1><p class="sub">Take photos of each room. Your own AI plan finds what a baby could get into, marks where each fix goes, and makes your shopping list with install steps.</p></div>
+  modal(`<div style="text-align:center"><img src="assets/alo.png" style="width:90px"><h1>Welcome to Baby Proof</h1><p class="sub">Take photos of each room. Your own AI plan finds what a baby could get into, marks where each fix goes, and makes your shopping list with install steps.</p></div>
   <div class="field"><label>Name your house</label><input id="obHouse" value="My home"></div>
-  <h3>Which AI plan do you have?</h3><div id="obPlans">${['claude', 'chatgpt', 'gemini'].map(planBox).join('')}</div>
+  ${S.installedWith ? `<p class="note">You installed Baby Proof with ${esc(S.plans[S.data.settings.plan].via)}, so it uses your ${esc(S.plans[S.data.settings.plan].label)}. You can change this in Settings.</p>` : `<h3>Which AI plan do you have?</h3><div id="obPlans">${['claude', 'chatgpt', 'gemini'].map(planBox).join('')}</div>`}
   <div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn primary big" id="obGo">Let's go</button></div>`, true);
   $('#obGo').onclick = () => {
     const h = { id: uid('ho'), name: $('#obHouse').value.trim() || 'My home', customerId: null, rooms: [], created: new Date().toISOString() };
@@ -599,11 +604,13 @@ const ACTS = {
   addByLink: () => addByLinkModal(),
   testPlan: async () => {
     S.busy.test = true; render();
-    try { const r = await call('ai:test', S.data.settings.plan, S.data.settings.claudeModel); toast(`Your ${S.plans[S.data.settings.plan].label} works (answered in ${r.seconds} s).`); alo('My brain works! Let\'s scan some rooms.', 'dance'); }
+    try { const r = await call('ai:test', S.data.settings.plan); toast(`Your ${S.plans[S.data.settings.plan].label} works (answered in ${r.seconds} s).${r.note ? ' ' + r.note : ''}`); alo('My brain works! Let\'s scan some rooms.', 'dance'); }
     catch (e) { toast(e.message, true); }
     S.plans = await call('plans:status'); S.busy.test = false; render();
   },
   recheck: async () => { S.plans = await call('plans:status'); render(); },
+  phonePhotos: () => phoneModal(),
+  aloChat: () => toggleChat(),
   vendorLogin: () => vendorLogin(),
   lockVendor: async () => { await call('vendor:lock'); S.vendor = false; S.data.currentHouseId = null; go('house'); },
   newCustomer: () => customerForm({}, true),
@@ -676,7 +683,7 @@ document.addEventListener('change', e => {
   if (t.dataset.units != null) { const r = room(); r.items[+t.dataset.units].units = Math.max(1, parseInt(t.value, 10) || 1); save(); return render(); }
   if (t.dataset.inst) { const [rid, i] = t.dataset.inst.split(':'); const r = currentHouse().rooms.find(x => x.id === rid); r.items[+i].installed = t.checked; save(); if (r.items.every(x => x.installed)) alo('roomDone', 'dance'); return render(); }
   if (t.id === 'roomName' || t.id === 'roomType' || t.id === 'roomNotes') { const r = room(); r.name = $('#roomName').value.trim() || r.name; r.type = $('#roomType').value; r.notes = $('#roomNotes').value; save(); if (t.id !== 'roomNotes') render(); }
-  if (t.id === 'claudeModel') { S.data.settings.claudeModel = t.value; save(); }
+  if (t.id === 'effort') { S.data.settings.effort = t.value; save(); render(); }
   if (t.id === 'markup') { const m = Math.max(0, parseFloat(t.value) || 0); $('#markupHint').textContent = `100% = double. A $10.00 item sells for ${money(10 * (1 + m / 100))}.`; }
 });
 document.addEventListener('input', e => { if (e.target.id === 'invSearch') { S.invSearch = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#invSearch'); el.focus(); el.setSelectionRange(pos, pos); } });
@@ -694,8 +701,81 @@ $('#aloImg').onclick = () => alo('poke', 'dance');
 // ---------- start ----------
 (async () => {
   const init = await call('app:init');
-  Object.assign(S, { data: init.data, catalog: init.catalog, plans: init.plans, vendor: init.vendorUnlocked, version: init.version, platform: init.platform, stripeKeySaved: init.stripeKeySaved });
+  Object.assign(S, { data: init.data, catalog: init.catalog, plans: init.plans, vendor: init.vendorUnlocked, version: init.version, platform: init.platform, stripeKeySaved: init.stripeKeySaved, installedWith: init.installedWith });
+  window.bp.onPhonePhoto(d => {
+    const h = S.data.houses.find(x => x.id === d.houseId); const r = h && h.rooms.find(x => x.id === d.roomId);
+    if (r && !r.photos.some(p => p.id === d.photo.id)) r.photos.push(d.photo);
+    const c = $('#phoneCount'); if (c) { S.phoneCount = (S.phoneCount || 0) + 1; c.textContent = `${S.phoneCount} photo${S.phoneCount === 1 ? '' : 's'} received`; }
+    if (!$('#modal').classList.contains('hidden') && $('#phoneCount')) return;
+    render();
+  });
   window.__bp = S; // for the self-test
   render();
   if (!S.data.houses.filter(h => !h.customerId).length && !S.vendor) onboarding(); else alo('hello');
 })();
+
+
+// ---------- Phone photos (QR code) ----------
+async function phoneModal() {
+  const h = currentHouse();
+  if (!h || !h.rooms.length) return toast('Add a room first, then take its photos with your phone.', true);
+  modal(`<h2>Take room photos with your phone</h2><p class="sub" id="phoneMsg"><span class="spinner dark"></span> Getting ready...</p>`, true);
+  try {
+    const info = await call('phone:start');
+    S.phoneCount = 0;
+    modal(`<div class="phone-modal"><img class="qr" src="${esc(info.qr)}" alt="QR code">
+      <div><h2>Scan with your phone or iPad</h2>
+      <ol class="guide"><li>Open the camera on your phone and point it at the code.</li><li>Tap the link, pick the room, then press <b>Take photos</b>.</li><li>Photos show up here right away. Then press <b>Scan room</b>.</li></ol>
+      <p class="small">Your phone has to be on the same Wi-Fi as this computer. If Windows asks about the network, choose <b>Allow</b> for private networks.</p>
+      <p class="small">Or type this on the phone: <span class="mono">${esc(info.url)}</span></p>
+      <p><b id="phoneCount">Waiting for photos...</b></p>
+      <div class="row"><div class="spacer"></div><button class="btn primary" id="phoneDone">Done</button></div></div></div>`, true);
+    $('#phoneDone').onclick = () => { call('phone:stop'); closeModal(); render(); };
+  } catch (e) {
+    modal(`<h2>Phone photos</h2><p>${esc(e.message)}</p><div class="row"><div class="spacer"></div><button class="btn" id="phoneDone">Close</button></div>`, true);
+    $('#phoneDone').onclick = () => closeModal();
+  }
+}
+
+// ---------- Alo chat ----------
+S.chat = [];
+function houseContext() {
+  const h = currentHouse();
+  if (!h) return 'No house yet.';
+  const rooms = h.rooms.map(r => {
+    const items = (r.items || []).map(i => { const p = prodById(i.productId); return p ? `${p.name} x${i.units}${i.installed ? ' (installed)' : ''}` : ''; }).filter(Boolean);
+    return `- ${r.name} (${r.type}): ${r.photos.length} photos, ${r.scan ? 'scanned' : 'not scanned yet'}${items.length ? '; list: ' + items.join(', ') : ''}`;
+  });
+  return `House: ${h.name}\n${rooms.join('\n') || 'No rooms yet.'}`;
+}
+function toggleChat() {
+  let box = $('#chat');
+  if (box) { box.remove(); return; }
+  box = document.createElement('div'); box.id = 'chat'; box.className = 'chat';
+  box.innerHTML = `<div class="chat-head"><img src="assets/alo.png" alt=""><b>Ask Alo</b><div class="spacer"></div><button class="btn ghost" id="chatX" title="Close">✕</button></div>
+    <div class="chat-log" id="chatLog"></div>
+    <form class="chat-form" id="chatForm"><input id="chatIn" placeholder="Ask about baby-proofing or the app" autocomplete="off"><button class="btn primary" id="chatGo">Send</button></form>`;
+  document.body.appendChild(box);
+  $('#chatX').onclick = () => box.remove();
+  drawChat();
+  if (!S.chat.length) addMsg('alo', 'Hi! Ask me anything about baby-proofing, your list, or how to install something.');
+  $('#chatForm').onsubmit = async e => {
+    e.preventDefault();
+    const text = $('#chatIn').value.trim(); if (!text || S.busy.chat) return;
+    $('#chatIn').value = ''; addMsg('user', text);
+    S.busy.chat = true; $('#chatGo').disabled = true; addMsg('alo', '…', true);
+    try {
+      const r = await call('alo:chat', S.chat.filter(m => !m.pending).map(m => ({ role: m.role, text: m.text })), houseContext());
+      S.chat = S.chat.filter(m => !m.pending); addMsg('alo', r.text || 'Hmm, I lost my words. Try again?');
+    } catch (err) { S.chat = S.chat.filter(m => !m.pending); addMsg('alo', err.message); }
+    S.busy.chat = false; if ($('#chatGo')) $('#chatGo').disabled = false;
+  };
+  $('#chatIn').focus();
+}
+function addMsg(role, text, pending) { S.chat.push({ role, text, pending: !!pending }); drawChat(); }
+function drawChat() {
+  const log = $('#chatLog'); if (!log) return;
+  log.textContent = '';
+  for (const m of S.chat) { const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'me' : 'bot') + (m.pending ? ' pending' : ''); d.textContent = m.text; log.appendChild(d); }
+  log.scrollTop = log.scrollHeight;
+}

@@ -1,4 +1,4 @@
-// Seeds catalog/catalog.json from the starter list below (run once; the weekly price update edits catalog.json after that).
+// seeds app/catalog/catalog.json from the starter list below (run once; the weekly price update edits catalog.json after that).
 // Prices are the Amazon prices that review lists showed on the date given; the weekly price update refreshes them.
 import { writeFileSync } from 'node:fs';
 
@@ -144,5 +144,5 @@ const catalog = {
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, { ...v, guide: GUIDES[k] }])),
   products,
 };
-writeFileSync(new URL('../catalog/catalog.json', import.meta.url), JSON.stringify(catalog, null, 2) + '\n');
+writeFileSync(new URL('../app/catalog/catalog.json', import.meta.url), JSON.stringify(catalog, null, 2) + '\n');
 console.log(`catalog.json: ${products.length} products, ${Object.keys(KINDS).length} kinds`);

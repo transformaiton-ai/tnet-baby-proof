@@ -8,7 +8,7 @@
 // With neither set, nothing changes and the script says so.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const file = new URL('../catalog/catalog.json', import.meta.url);
+const file = new URL('../app/catalog/catalog.json', import.meta.url);
 const catalog = JSON.parse(readFileSync(file, 'utf8'));
 const asins = [...new Set(catalog.products.map(p => p.asin).filter(a => /^[A-Z0-9]{10}$/.test(a)))];
 const today = new Date().toISOString().slice(0, 10);

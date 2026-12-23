@@ -1,0 +1,11 @@
+{
+  "name": "tnet-baby-proof",
+  "productName": "TNet Baby Proof",
+  "version": "2.0.0",
+  "description": "Photograph each room, let your own AI plan find what to baby-proof, and get the Amazon list, cost and install guide. A free tool from Transformaiton.net.",
+  "main": "main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Transformaiton (https://www.transformaiton.net)",
+  "homepage": "https://www.transformaiton.net/tools/tnet-baby-proof"
+}

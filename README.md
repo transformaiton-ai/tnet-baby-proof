@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.png" width="120" alt="TNet Baby Proof"></p>
+<p align="center"><img src="app/build/icon.png" width="120" alt="TNet Baby Proof"></p>
 <h1 align="center">TNet Baby Proof</h1>
 <p align="center"><b>Photograph each room. Your own AI finds every baby hazard, marks where each fix goes, and gives you the exact Amazon list, cost and install guide.</b><br>
 Free, open source, by <a href="https://transformaiton.net/tools/tnet-baby-proof">Transform<b>ai</b>ton</a>. No API key. No account with us.</p>
@@ -6,7 +6,7 @@ Free, open source, by <a href="https://transformaiton.net/tools/tnet-baby-proof"
 ```
 Setup github.com/transformaiton-ai/tnet-baby-proof
 ```
-<p align="center">Paste that line into Claude, ChatGPT or any AI assistant that can run commands, and it installs Baby Proof for you. Or download the installer from <a href="https://github.com/transformaiton-ai/tnet-baby-proof/releases/latest">Releases</a>.</p>
+<p align="center">Paste that line into <b>Claude Code</b> or <b>Codex</b>. It installs Baby Proof, puts it on your Desktop, and the AI runs on that plan: your Claude plan from Claude Code, your ChatGPT plan from Codex.</p>
 
 ![Marked photo: every red dot is a fix](docs/img/marked-photo.jpg)
 
@@ -15,7 +15,10 @@ Setup github.com/transformaiton-ai/tnet-baby-proof
 | | |
 |---|---|
 | 📸 **Room by room** | Add a room, take a few photos from different corners, add notes ("crawling, 9 months"). |
-| 🧠 **Your own AI plan** | Claude, ChatGPT or Gemini, signed in with the plan you already have. No API key, nothing to pay us. |
+| 🧠 **Your own AI plan** | The plan of the assistant that installed it: Claude Opus 5.6 on a Claude plan, GPT-6.3 Astra on a ChatGPT plan. No API key, nothing to pay us. |
+| 🎚️ **Effort** | Starts at Max for the most careful scan. Lower it in Settings to save time and plan usage. |
+| 📱 **Phone and iPad photos** | Press **Phone photos**, scan the QR code, and take room photos with your phone on the same Wi-Fi. They land in the room on your computer. |
+| 💬 **Ask Alo** | Chat with Alo about baby-proofing, your list or how to install something. |
 | 📍 **Marked photos** | Red numbered dots on your real photo show exactly where each product goes. |
 | ✨ **AI makeover** | With a ChatGPT plan, Baby Proof redraws the room with every product installed. |
 | 🛒 **One-click Amazon cart** | The whole house, every product and quantity, in one Amazon cart. You check out yourself. |
@@ -28,36 +31,44 @@ Setup github.com/transformaiton-ai/tnet-baby-proof
 
 ## Install
 
-**Easiest:** paste `Setup github.com/transformaiton-ai/tnet-baby-proof` into your AI assistant.
+Paste this into **Claude Code** or **Codex** (or Gemini CLI):
 
-**Windows:** download `TNet-Baby-Proof-Setup-x.y.z-x64.exe` from [Releases](https://github.com/transformaiton-ai/tnet-baby-proof/releases/latest) and run it. If Windows says "unknown publisher", press **More info**, then **Run anyway**.
-
-**Mac:** download the `.dmg`, drag Baby Proof to Applications, then right-click it and choose **Open** the first time.
-
-**From source (any computer with Node.js 20+):**
 ```
-git clone https://github.com/transformaiton-ai/tnet-baby-proof
-cd tnet-baby-proof
-npm install
-npm start
+Setup github.com/transformaiton-ai/tnet-baby-proof
 ```
 
-## Set up your AI plan (one time)
+Your assistant follows [AGENTS.md](AGENTS.md): it downloads the app, tells it which AI plan to use, puts **TNet Baby Proof** on your Desktop and opens it. There is no EXE to download. For new versions, press **UPDATE TO LATEST** at the bottom of the app.
 
-Pick the plan you have in Baby Proof's Settings. It shows these same two lines with Copy buttons.
+Without an assistant, in a terminal:
 
-| Plan | Step 1: install | Step 2: sign in | After picture |
+**Windows** · PowerShell (`claude` for a Claude plan, `codex` for a ChatGPT plan)
+
+```powershell
+$env:TNET_AI='claude'; irm https://raw.githubusercontent.com/transformaiton-ai/tnet-baby-proof/main/install.ps1 | iex
+```
+
+**macOS and Linux** · Terminal
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/transformaiton-ai/tnet-baby-proof/main/install.sh | bash -s -- --ai claude
+```
+
+## Your AI plan
+
+Baby Proof runs the same command-line tool your assistant runs, signed in with your plan. It asks for the strongest model first and steps down only if your plan doesn't offer it, and then tells you which one it used.
+
+| Installed from | Plan it uses | Model it asks for | After picture |
 |---|---|---|---|
-| Claude (Pro, Max, Team) | Windows PowerShell: `irm https://claude.ai/install.ps1 \| iex` · Mac: `curl -fsSL https://claude.ai/install.sh \| bash` | type `claude` and sign in | Marked photo |
-| ChatGPT (Plus, Pro, Team) | `npm install -g @openai/codex` | `codex login` | Marked photo + AI makeover |
-| Gemini (Google account) | `npm install -g @google/gemini-cli` | type `gemini` and sign in with Google | Marked photo |
+| Claude Code | Your Claude plan (Pro or higher) | Claude Opus 5.6 | Marked photo |
+| Codex | Your ChatGPT plan | GPT-6.3 Astra | Marked photo + AI redraw of the room |
+| Gemini CLI | Your Google account | Your plan's default | Marked photo |
 
-Then press **Test my plan**. Your photos stay on your computer and go only to the AI plan you picked.
+Settings shows the plan, lets you switch, and has **Test my plan**. Effort goes from Low to Max and starts at Max. Your photos stay on your computer and go only to your AI plan.
 
 ## How to use
 
 1. **My house:** press **Add a room**, pick the type.
-2. Add 1 to 12 photos (press the box or drop files on it). Add notes if you like.
+2. Add 1 to 12 photos: press the box or drop files on it, or press **Phone photos** and scan the QR code with your phone or iPad (same Wi-Fi). Add notes if you like.
 3. Press **Scan this room**. Red dots appear on the photo; the shopping list fills in with counts, packs, prices and install steps.
 4. Missing something? **+ Add product** picks any product from the inventory with your own note.
 5. Repeat for every room, then open **House report**: totals per room and for the house.
@@ -75,7 +86,7 @@ Press **VENDOR LOGIN** at the top right and type the vendor code. Then you get:
 
 ### Vendor codes (owner only)
 
-Codes are never stored anywhere. `vendor-lock.json` holds only salted scrypt hashes: the owner's code plus one code for each vendor. Every copy of the app reads the newest `vendor-lock.json` from this repo at vendor login and at each start, so changes work right away.
+Codes are never stored anywhere. `app/vendor-lock.json` holds only salted scrypt hashes: the owner's code plus one code for each vendor. Every copy of the app reads the newest `app/vendor-lock.json` from this repo at vendor login and at each start, so changes work right away.
 
 ```
 npm install
@@ -83,7 +94,7 @@ npm run vendor-codes -- add 5          # make 5 new vendor codes (shown once, sa
 npm run vendor-codes -- list           # see which codes exist (no codes shown)
 npm run vendor-codes -- remove vendor-03   # switch one vendor's code off
 npm run vendor-codes -- set-owner      # change the owner's code
-git add vendor-lock.json
+git add app/vendor-lock.json
 git commit -m "Vendor codes"
 git push
 ```
@@ -92,7 +103,7 @@ Each computer remembers the code that unlocked it. A removed code locks that com
 
 ## Prices and the weekly update
 
-`catalog/catalog.json` is the product list every app reads when you press **Sync prices**. The starter prices came from review pages (each product says where and when). Amazon does not let software read its pages, so prices are refreshed by `scripts/update-prices.mjs` from a data source:
+`app/catalog/catalog.json` is the product list every app reads when you press **Sync prices**. The starter prices came from review pages (each product says where and when). Amazon does not let software read its pages, so prices are refreshed by `scripts/update-prices.mjs` from a data source:
 
 - **Keepa** (keepa.com, paid API): add the repository secret `KEEPA_KEY`.
 - **Amazon Creators API** (needs an Associates account with qualifying sales): add `CREATORS_CLIENT_ID`, `CREATORS_CLIENT_SECRET` and `ASSOCIATE_TAG`.
@@ -101,15 +112,20 @@ The GitHub Action **Weekly price update** runs every Monday and commits new pric
 
 ## Amazon affiliate tag
 
-`catalog/catalog.json` has `"amazon": { "associateTag": "transformaito-20", "tagEnabled": false }`. When `tagEnabled` is `true`, product links and the cart link carry the tag, and every copy of the app picks that up at its next Sync. It ships switched off on purpose: the Amazon Associates Program Participation Requirements (section 5) do not allow Associates links in installable software except Approved Mobile Applications, so check with Amazon before turning it on.
+`app/catalog/catalog.json` has `"amazon": { "associateTag": "transformaito-20", "tagEnabled": false }`. When `tagEnabled` is `true`, product links and the cart link carry the tag, and every copy of the app picks that up at its next Sync. It ships switched off on purpose: the Amazon Associates Program Participation Requirements (section 5) do not allow Associates links in installable software except Approved Mobile Applications, so check with Amazon before turning it on.
 
 ## Privacy
 
-Everything is saved in a folder on your own computer. Photos go only to the AI plan you choose. There is no server, no tracking and no account with us.
+Everything is saved in a folder on your own computer. Photos go only to the AI plan you choose. Phone photos travel only over your home Wi-Fi: the app opens a local page with a long random key only while the QR window is open, and closes it when you press Done or after 30 minutes. There is no server, no tracking and no account with us.
 
 ## Safety note
 
 Baby Proof suggests products; it is not a professional safety inspection. Only a screw-mounted gate is suggested for the top of stairs. Always follow each maker's instructions, check recalls at [cpsc.gov](https://www.cpsc.gov/Recalls), and supervise your child.
+
+## Uninstall
+
+- Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.transformaiton\apps\tnet-baby-proof\install.ps1" -Uninstall`
+- macOS or Linux: `bash ~/.transformaiton/apps/tnet-baby-proof/install.sh --uninstall`
 
 ## More free tools
 

@@ -29,7 +29,7 @@ function effective(base, edits) {
 }
 
 async function sync(userDir) {
-  const res = await fetch(`${REPO_RAW}/catalog/catalog.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15000) });
+  const res = await fetch(`${REPO_RAW}/app/catalog/catalog.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`GitHub answered ${res.status}. Try again in a minute.`);
   const cat = await res.json();
   if (!cat || !Array.isArray(cat.products) || !cat.kinds) throw new Error('The catalog on GitHub looks broken, so I kept yours.');

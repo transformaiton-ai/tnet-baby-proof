@@ -3,12 +3,12 @@
 //   npm run vendor-codes -- add 10           make 10 new one-per-vendor codes, print them once
 //   npm run vendor-codes -- list             show code ids, labels and dates (no codes)
 //   npm run vendor-codes -- remove <id>      switch one vendor's code off (they are locked out at next start)
-// After any change: git add vendor-lock.json && git commit -m "Vendor codes" && git push
+// After any change: git add app/vendor-lock.json && git commit -m "Vendor codes" && git push
 import { scryptSync, randomBytes, randomInt, createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import readline from 'node:readline';
 
-const FILE = new URL('../vendor-lock.json', import.meta.url);
+const FILE = new URL('../app/vendor-lock.json', import.meta.url);
 const OWNER = { N: 2 ** 17, r: 8, p: 1, keylen: 32 };  // short code: slow hash, about 0.3 s per try
 const VENDOR = { N: 2 ** 14, r: 8, p: 1, keylen: 32 }; // long random code: guessing is hopeless, so a fast hash is fine
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';           // no 0/O, 1/I/L
@@ -41,7 +41,7 @@ if (cmd === 'set-owner') {
   if (!process.env.VENDOR_CODE && (await askHidden('Type it again: ')) !== code) { console.error('Different codes. Nothing changed.'); process.exit(1); }
   lock.codes = lock.codes.filter(c => c.label !== 'owner');
   lock.codes.unshift(entry(code, OWNER, 'owner'));
-  save(lock); console.log('Owner code set. Commit and push vendor-lock.json.');
+  save(lock); console.log('Owner code set. Commit and push app/vendor-lock.json.');
 } else if (cmd === 'add') {
   const n = Math.min(100, Math.max(1, parseInt(arg, 10) || 1));
   const start = lock.codes.filter(c => c.label.startsWith('vendor-')).length;
@@ -54,7 +54,7 @@ if (cmd === 'set-owner') {
 } else if (cmd === 'remove') {
   const before = lock.codes.length; lock.codes = lock.codes.filter(c => c.id !== arg && c.label !== arg);
   if (lock.codes.length === before) { console.error('No code with that id or label.'); process.exit(1); }
-  save(lock); console.log('Removed. Commit and push vendor-lock.json.');
+  save(lock); console.log('Removed. Commit and push app/vendor-lock.json.');
 } else {
   console.log('Commands: set-owner | add <n> | list | remove <id or label>');
 }

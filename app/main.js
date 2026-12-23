@@ -1,14 +1,39 @@
+// TNet Baby Proof: a free tool from Transformaiton.net. Runs on the shared TNet runtime that the
+// setup command installs (see install.ps1 / install.sh); the AI runs on the user's own plan.
 const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage, protocol, net, safeStorage, Menu } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
 const { pathToFileURL } = require('node:url');
+
+const tnet = require('./tnet').init({
+  id: 'tnet-baby-proof',
+  name: 'TNet Baby Proof',
+  description: 'Baby-proof every room with your own AI plan',
+  icon: { ico: path.join(__dirname, 'build', 'icon.ico'), png: path.join(__dirname, 'build', 'icon.png') },
+});
+
 const { Store } = require('./store');
 const catalogLib = require('./catalog');
 const ai = require('./ai');
 const vendor = require('./vendor');
 const stripe = require('./stripe');
+const { PhoneServer } = require('./phone');
+const qrcode = require('./qrcode');
 
-const APP_DIR = path.join(__dirname, '..', '..');
+const APP_DIR = __dirname;
+let busyCount = 0;
+const busy = async fn => { busyCount++; try { return await fn(); } finally { busyCount--; } };
+
+// The setup command records which AI assistant installed the app (claude, codex or gemini), so the app
+// uses that plan from the first start. The file lives outside the app folder, so updates keep it.
+function setupChoice() {
+  try {
+    const raw = fs.readFileSync(path.join(os.homedir(), '.transformaiton', 'config', 'tnet-baby-proof.json'), 'utf8').replace(/^\uFEFF/, '');
+    const ai = String(JSON.parse(raw).ai || '').toLowerCase();
+    return { claude: 'claude', codex: 'chatgpt', chatgpt: 'chatgpt', gpt: 'chatgpt', gemini: 'gemini' }[ai] || null;
+  } catch { return null; }
+}
 const TEST_MODE = process.env.BABYPROOF_TEST === '1';
 if (process.env.BABYPROOF_USER_DIR) app.setPath('userData', process.env.BABYPROOF_USER_DIR);
 
@@ -25,7 +50,7 @@ function catalog() {
 function planStatus() {
   const out = {};
   for (const [key, p] of Object.entries(ai.PLANS)) {
-    out[key] = { label: p.label, found: !!ai.findBin(key), install: process.platform === 'win32' ? p.install : p.installMac, signIn: p.signIn, canDraw: p.canDraw };
+    out[key] = { label: p.label, via: p.via, model: p.modelLabel, found: !!ai.findBin(key), install: process.platform === 'win32' ? p.install : p.installMac, signIn: p.signIn, canDraw: p.canDraw };
   }
   return out;
 }
@@ -34,12 +59,12 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 900, minWidth: 1040, minHeight: 700,
     title: 'TNet Baby Proof',
-    icon: path.join(APP_DIR, 'assets', 'icon.png'),
+    icon: path.join(APP_DIR, 'build', 'icon.png'),
     backgroundColor: '#f6f8ff',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false },
   });
   Menu.setApplicationMenu(null);
-  win.loadFile(path.join(APP_DIR, 'src', 'renderer', 'index.html'));
+  win.loadFile(path.join(APP_DIR, 'web', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { openSafe(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); openSafe(url); } });
 }
@@ -65,16 +90,38 @@ async function smokeTest() {
     report.plans = Object.fromEntries(Object.entries(planStatus()).map(([k, v]) => [k, v.found]));
     report.cartUrl = catalogLib.cartUrl([{ asin: 'B07KDYM2WL', qty: 2 }], '');
     report.safeStorage = safeStorage.isEncryptionAvailable();
-    report.ok = report.catalog.products >= 50 && report.vendorRejectsWrongCode;
+    report.setupAi = setupChoice();
+    report.version = require('./package.json').version;
+    report.qr = qrDataUrl('http://192.168.1.2:5000/p/test').startsWith('data:image/gif');
+    report.ok = report.catalog.products >= 50 && report.vendorRejectsWrongCode && report.qr;
   } catch (e) { report.ok = false; report.error = e.message; }
   process.stdout.write('BABYPROOF_SMOKE ' + JSON.stringify(report) + '\n');
   try { fs.writeFileSync(path.join(app.getPath('userData'), 'smoke-test.json'), JSON.stringify(report, null, 2)); } catch {}
   app.exit(report.ok ? 0 : 1);
 }
 
-app.whenReady().then(async () => {
+if (!tnet.uninstalling && !process.argv.includes('--smoke-test') && !app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+
+function qrDataUrl(text) {
+  const q = qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  return q.createDataURL(8, 16);
+}
+
+if (!tnet.uninstalling) app.whenReady().then(async () => {
   store = new Store(app.getPath('userData'));
   if (process.argv.includes('--smoke-test')) return smokeTest();
+  // First start after setup: use the plan of the assistant that installed the app.
+  const chosen = setupChoice();
+  if (chosen && store.data.settings.installedWith !== chosen) {
+    store.data.settings.installedWith = chosen;
+    store.data.settings.plan = chosen;
+    store.save();
+  }
+  tnet.ensureShortcut();
+  require('./updater.cjs').install(() => win, () => busyCount > 0);
   protocol.handle('bp-photo', req => {
     const file = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, '');
     return net.fetch(pathToFileURL(store.photoPath(file)).toString());
@@ -82,7 +129,7 @@ app.whenReady().then(async () => {
   vendorUnlocked = await vendor.stillValid(store.data.vendor.lockId, APP_DIR).catch(() => false);
   createWindow();
 });
-app.on('window-all-closed', () => app.quit());
+app.on('window-all-closed', () => { phone.stop(); app.quit(); });
 
 // ---------- IPC ----------
 const handle = (name, fn) => ipcMain.handle(name, async (_e, ...args) => {
@@ -91,7 +138,8 @@ const handle = (name, fn) => ipcMain.handle(name, async (_e, ...args) => {
 
 handle('app:init', () => ({
   data: store.data, catalog: catalog(), plans: planStatus(), vendorUnlocked,
-  version: app.getVersion(), platform: process.platform, testMode: TEST_MODE,
+  version: require('./package.json').version, platform: process.platform, testMode: TEST_MODE,
+  efforts: ai.EFFORTS, installedWith: setupChoice(),
   stripeKeySaved: !!stripe.loadKey(app.getPath('userData'), safeStorage),
 }));
 
@@ -102,7 +150,8 @@ handle('data:save', data => {
 });
 
 handle('plans:status', () => planStatus());
-handle('ai:test', (plan, model) => ai.test(plan, model));
+handle('ai:test', plan => ai.test(plan));
+handle('alo:chat', (history, context) => ai.chat(store.data.settings.plan, { history: Array.isArray(history) ? history : [], context: String(context || '').slice(0, 4000), effort: store.data.settings.effort }));
 
 handle('photos:add', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Add room photos', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Photos', extensions: ['jpg', 'jpeg', 'png', 'webp', 'heic'] }] });
@@ -122,9 +171,8 @@ handle('room:scan', async (houseId, roomId) => {
   if (!room) throw new Error('Room not found.');
   if (!room.photos.length) throw new Error('Add at least one photo of the room first.');
   const plan = store.data.settings.plan;
-  const model = plan === 'claude' ? store.data.settings.claudeModel : undefined;
-  const result = await ai.scanRoom(plan, { room, catalog: catalog(), photoPaths: room.photos.map(p => store.photoPath(p.file)), model });
-  return { ...result, at: new Date().toISOString(), plan };
+  const result = await busy(() => ai.scanRoom(plan, { room, catalog: catalog(), photoPaths: room.photos.map(p => store.photoPath(p.file)), effort: store.data.settings.effort }));
+  return { ...result, at: new Date().toISOString(), plan, effort: store.data.settings.effort };
 });
 
 handle('room:makeover', async (houseId, roomId, photoId) => {
@@ -138,7 +186,7 @@ handle('room:makeover', async (houseId, roomId, photoId) => {
   const items = ((room.scan && room.scan.hazards) || []).filter(h => h.photo === idx && byId[h.productId])
     .map(h => ({ name: byId[h.productId].name, units: h.units, where: `${h.what}, at about ${Math.round(h.x * 100)}% from the left and ${Math.round(h.y * 100)}% from the top` }));
   if (!items.length) throw new Error('This photo has no marked items yet. Scan the room first.');
-  const buf = await ai.makeover(store.data.settings.plan, { photoPath: store.photoPath(photo.file), items, roomName: room.name });
+  const buf = await busy(() => ai.makeover(store.data.settings.plan, { photoPath: store.photoPath(photo.file), items, roomName: room.name, effort: store.data.settings.effort }));
   const tmp = path.join(app.getPath('temp'), `bp-after-${Date.now()}.png`);
   fs.writeFileSync(tmp, buf);
   const saved = store.addPhoto(tmp, nativeImage);
@@ -178,8 +226,8 @@ handle('amazon:read', async () => {
   const asin = catalogLib.asinFromUrl(page.url) || null;
   let facts = {};
   try {
-    const text = await ai.ask(store.data.settings.plan, { prompt: ai.productPagePrompt(`TITLE: ${page.title}\nPRICE: ${page.price}\n${page.text}`, catalog().kinds), model: store.data.settings.claudeModel });
-    facts = ai.extractJson(text);
+    const r = await ai.askBest(store.data.settings.plan, { prompt: ai.productPagePrompt(`TITLE: ${page.title}\nPRICE: ${page.price}\n${page.text}`, catalog().kinds), effort: 'medium' });
+    facts = ai.extractJson(r.text);
   } catch (e) { facts = { aiError: e.message }; }
   const priceNum = parseFloat(String(page.price).replace(/[^0-9.]/g, '')) || facts.price || null;
   return { asin, title: page.title, price: priceNum, image: page.image, facts };
@@ -199,6 +247,31 @@ handle('link:product', asin => {
   openSafe(catalogLib.withTag(`https://www.amazon.com/dp/${asin}`, tag));
   return true;
 });
+
+// Phone photos by QR code (see phone.js)
+const phone = new PhoneServer({
+  pagePath: path.join(APP_DIR, 'web', 'phone.html'),
+  rooms: () => {
+    const h = store.data.houses.find(x => x.id === store.data.currentHouseId) || store.data.houses[0];
+    return h ? h.rooms.map(r => ({ id: r.id, name: r.name, photos: r.photos.length })) : [];
+  },
+  onPhoto: async (roomId, buf) => {
+    const h = store.data.houses.find(x => x.id === store.data.currentHouseId) || store.data.houses[0];
+    const room = h && h.rooms.find(r => r.id === roomId);
+    if (!room) throw new Error('Unknown room');
+    if (room.photos.length >= 12) throw new Error('This room already has 12 photos.');
+    const tmp = path.join(app.getPath('temp'), `bp-phone-${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`);
+    fs.writeFileSync(tmp, buf);
+    let saved;
+    try { saved = store.addPhoto(tmp, nativeImage); } finally { fs.rmSync(tmp, { force: true }); }
+    room.photos.push(saved);
+    store.save();
+    if (win && !win.isDestroyed()) win.webContents.send('phone:photo', { houseId: h.id, roomId, photo: saved });
+    return room.name;
+  },
+});
+handle('phone:start', async () => { const info = await phone.start(); return { ...info, qr: qrDataUrl(info.url) }; });
+handle('phone:stop', () => { phone.stop(); return true; });
 
 // Vendor
 handle('vendor:unlock', async code => {

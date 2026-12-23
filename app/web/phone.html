@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TNet Baby Proof · Room photos</title>
+<style>
+  :root{--ink:#1e1b3a;--blue:#3b6cf6;--sky:#8fe3f2;--bg:#f6f8ff;--muted:#667085}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 16px 40px}
+  header{display:flex;align-items:center;gap:10px;padding:16px 0 8px}
+  header img{width:46px;height:46px}
+  h1{font-size:20px;margin:0}
+  .by{font-size:12px;color:var(--muted)} .by b{color:var(--blue)}
+  p{color:#344054;margin:8px 0 14px}
+  .rooms{display:grid;gap:10px}
+  .room{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #e4e7ec;border-radius:14px;padding:14px 16px;font-weight:600;font-size:17px}
+  .room.on{border-color:var(--blue);background:#eef3ff}
+  .room small{font-weight:400;color:var(--muted)}
+  .actions{display:grid;gap:10px;margin-top:18px}
+  label.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:16px;font-weight:700;font-size:17px;background:var(--blue);color:#fff}
+  label.btn.alt{background:#fff;color:var(--ink);border:2px solid #d0d5dd}
+  label.btn.off{opacity:.45;pointer-events:none}
+  input[type=file]{display:none}
+  .status{margin-top:14px;font-weight:600}
+  .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+  footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
+  .err{color:#b42318}
+</style>
+</head>
+<body>
+<header><img id="alo" alt=""><div><h1>Baby Proof</h1><div class="by">by Transform<b>ai</b>ton</div></div></header>
+<p>Pick a room, then take 3 to 6 photos from different corners. They go straight to Baby Proof on your computer.</p>
+<div class="rooms" id="rooms"><div class="room">Loading rooms...</div></div>
+<div class="actions">
+  <label class="btn off" id="camBtn">📷 Take photos<input id="cam" type="file" accept="image/*" capture="environment" multiple></label>
+  <label class="btn alt off" id="libBtn">🖼️ Choose from photos<input id="lib" type="file" accept="image/*" multiple></label>
+</div>
+<div class="status" id="status"></div>
+<div class="thumbs" id="thumbs"></div>
+<footer>Photos travel only over your home Wi-Fi to your computer. This page stops working when you close the QR window on the computer.</footer>
+<script>
+(() => {
+  const base = location.pathname.replace(/\/$/, '');
+  const $ = id => document.getElementById(id);
+  $('alo').src = base + '/alo.png';
+  let rooms = [], roomId = null;
+  const say = (t, bad) => { $('status').textContent = t; $('status').className = 'status' + (bad ? ' err' : ''); };
+  function draw() {
+    const box = $('rooms'); box.textContent = '';
+    if (!rooms.length) { const d = document.createElement('div'); d.className = 'room'; d.textContent = 'Add a room on the computer first, then pull down to refresh.'; box.appendChild(d); }
+    for (const r of rooms) {
+      const d = document.createElement('div');
+      d.className = 'room' + (r.id === roomId ? ' on' : '');
+      const n = document.createElement('span'); n.textContent = r.name;
+      const c = document.createElement('small'); c.textContent = r.photos + ' photo' + (r.photos === 1 ? '' : 's');
+      d.append(n, c);
+      d.onclick = () => { roomId = r.id; draw(); };
+      box.appendChild(d);
+    }
+    for (const b of ['camBtn', 'libBtn']) $(b).classList.toggle('off', !roomId);
+  }
+  async function load() {
+    try { rooms = await (await fetch(base + '/rooms', { cache: 'no-store' })).json(); if (rooms.length === 1) roomId = rooms[0].id; draw(); }
+    catch { say('I can\'t reach your computer. Keep the QR window open on the computer and stay on the same Wi-Fi.', true); }
+  }
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const max = 2048, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+  }
+  async function send(files) {
+    if (!roomId || !files.length) return;
+    let done = 0;
+    for (const f of files) {
+      say(`Sending photo ${done + 1} of ${files.length}...`);
+      try {
+        const blob = await shrink(f);
+        const res = await fetch(base + '/upload?room=' + encodeURIComponent(roomId), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+        if (!res.ok) throw new Error(res.status);
+        done++;
+        const img = document.createElement('img'); img.src = URL.createObjectURL(blob); $('thumbs').prepend(img);
+      } catch (e) { say('One photo didn\'t send. Check the Wi-Fi and try again.', true); }
+    }
+    if (done) say(`✅ ${done} photo${done === 1 ? '' : 's'} sent. Take more, or press Scan room on the computer.`);
+    load();
+  }
+  $('cam').onchange = e => { send([...e.target.files]); e.target.value = ''; };
+  $('lib').onchange = e => { send([...e.target.files]); e.target.value = ''; };
+  load();
+})();
+</script>
+</body>
+</html>
