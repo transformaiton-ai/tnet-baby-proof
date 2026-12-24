@@ -295,3 +295,10 @@ code,.code{background:#1d1d1f}
 .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
 .pill.warn .dot{background:var(--amber)}
 #chatBtn img{width:20px;height:22px;object-fit:contain;margin:-3px 0}
+
+/* v2.1.1: Alo sits over the sidebar so it never covers prices */
+.alo{left:84px;right:auto;bottom:40px;flex-direction:row-reverse}
+.alo-bubble{border-radius:18px 18px 18px 6px}
+.chat{left:20px;right:auto;bottom:150px}
+td.save{color:#1a7f37}
+@media (max-width:760px){.alo img{width:64px}.alo{left:12px}}

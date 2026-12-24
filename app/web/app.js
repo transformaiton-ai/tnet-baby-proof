@@ -176,7 +176,7 @@ function viewHouse() {
   const pct = h.rooms.length ? Math.round(scanned / h.rooms.length * 100) : 0;
   const cust = S.data.customers.find(c => c.id === h.customerId);
   return `
-  <div class="row"><div><h1>${esc(h.name)}</h1><p class="sub">${cust ? 'Customer: ' + esc(cust.name) + ' · ' : ''}${h.rooms.length} room${h.rooms.length === 1 ? '' : 's'}, ${scanned} scanned · Amazon total ${money(h.rooms.reduce((s, r) => s + roomCost(r), 0))}</p></div>
+  <div class="row"><div><h1>${esc(h.name)}</h1><p class="sub">${cust ? 'Customer: ' + esc(cust.name) + ' · ' : ''}${h.rooms.length} room${h.rooms.length === 1 ? '' : 's'}, ${scanned} scanned · Amazon total ${money(houseLines(h).reduce((s, l) => s + l.cost, 0))} for the whole house</p></div>
   <div class="spacer"></div><button class="btn" data-act="renameHouse">Rename</button><button class="btn primary" data-go="report">See house report</button></div>
   <div class="progress" style="max-width:480px"><div style="width:${pct}%"></div></div>
   <h2>Rooms</h2>
@@ -301,7 +301,9 @@ function viewReport() {
   <h2>Cost per room</h2>
   <table><thead><tr><th>Room</th><th class="num">Products</th><th class="num">Cost</th></tr></thead><tbody>
   ${h.rooms.map(r => `<tr><td>${typeInfo(r.type)[2]} ${esc(r.name)}</td><td class="num">${roomLines(r).length}</td><td class="num">${money(roomCost(r) * f)}</td></tr>`).join('')}
+  ${(() => { const sum = h.rooms.reduce((a, r) => a + roomCost(r), 0); const save = sum - total; return save > 0.005 ? `<tr><td>Packs shared between rooms</td><td></td><td class="num save">−${money(save * f)}</td></tr>` : ''; })()}
   <tr class="total"><td>Whole house</td><td></td><td class="num">${money(total * f)}</td></tr></tbody></table>
+  <p class="note">Each room's cost counts full packs. For the whole house, one pack covers spots in more than one room, so you buy less.</p>
   <h2>Everything to buy</h2>
   <table><thead><tr><th>Product</th><th>Where</th><th class="num">Spots</th><th class="num">Buy</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>
   ${lines.map(l => `<tr><td><span class="kicon">${kindOf(l.product).icon}</span><a href="#" data-asin="${esc(l.product.asin)}" class="pname">${esc(l.product.name)}</a></td><td class="small">${esc(l.rooms.join(', '))}</td><td class="num">${l.units}</td><td class="num">${l.packs}</td><td class="num">${money(l.product.price * f)}</td><td class="num"><b>${money(l.cost * f)}</b></td></tr>`).join('')}
@@ -366,7 +368,7 @@ function viewSettings() {
   <div class="small">Max is the most careful scan and uses the strongest model your plan has. Lower effort is faster and uses less of your plan.</div></div>
   <p class="note">Baby Proof asks for ${esc(S.plans[s.plan] ? S.plans[s.plan].model : '')} first. If your plan doesn't offer it, it uses the best model your plan has and tells you. Room photos stay on this computer and go only to the AI plan you pick. Only a ChatGPT plan can also draw the "after" picture; on Claude and Gemini plans the marked photo shows where each fix goes.</p></div>
   <div class="card" style="max-width:760px;margin-top:16px"><h3>About</h3><p class="small">TNet Baby Proof v${esc(S.version)} · Free and open source (MIT) · <a href="#" data-link="https://github.com/transformaiton-ai/tnet-baby-proof">GitHub</a> · <a href="#" data-link="https://transformaiton.net/tools/tnet-baby-proof">Help page</a></p>
-  <p class="small">Baby Proof suggests products; it is not a professional safety inspection. Always follow each maker's instructions and supervise your child.</p></div>`;
+  <p class="small">Baby Proof suggests products; it is not a professional safety inspection, and a photo scan can miss hazards. Always follow each maker's instructions and supervise your child.</p></div>`;
 }
 
 function viewVendorLock() {

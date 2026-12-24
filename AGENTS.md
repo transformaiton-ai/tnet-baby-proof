@@ -38,7 +38,7 @@ The AI runs on the plan of the assistant that installs the app: installed from C
 
 4. **Make sure the AI tool is signed in.** The app runs the same command-line tool you run on (`claude`, `codex` or `gemini`), signed in with the user's plan. You are running, so it is installed. If the user normally signs in some other way, run `claude` (or `codex login`) once so the plan is signed in for the app too.
 
-5. **Check the output.** It ends with "TNet Baby Proof 2.1.0 is installed." and "TNet Baby Proof is running." If it says the app did not start, ask the user to double-click **TNet Baby Proof** on their Desktop.
+5. **Check the output.** It ends with "TNet Baby Proof 2.1.1 is installed." and "TNet Baby Proof is running." If it says the app did not start, ask the user to double-click **TNet Baby Proof** on their Desktop.
 
 6. **Tell the user** what the installer printed under "Tell the user:". Keep it short and in your own words. Mention that Settings has an effort choice that starts at Max.
 

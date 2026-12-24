@@ -1,6 +1,6 @@
 <p align="center"><img src="app/build/icon.png" width="110" alt="TNet Baby Proof"></p>
 <h1 align="center">TNet Baby Proof</h1>
-<p align="center"><b>Photograph a room. Your own AI finds every baby hazard, shows the room before and after, and builds the Amazon list, the cost and the install guide.</b><br>
+<p align="center"><b>Photograph a room. Your own AI finds baby hazards, shows the room before and after, and builds the Amazon list, the cost and the install guide.</b><br>
 Free and open source, by <a href="https://www.transformaiton.net/tools/tnet-baby-proof">Transform<b>ai</b>ton</a>. No API key. No account with us.</p>
 
 ```
@@ -27,7 +27,7 @@ Setup github.com/transformaiton-ai/tnet-baby-proof
 | 💬 **Ask Alo** | Chat with Alo about baby-proofing, your list or how to install something. |
 | 💼 **PRO for vendors** | Customers, a house per customer, markup, consultation fee, branded proposals and Stripe payment links. $99. |
 
-![Before and after: the kitchen, each fix numbered](docs/img/before-after-kitchen.jpg)
+![Before and after: the kitchen with the cabinet, oven and dishwasher locks, each fix numbered](docs/img/before-after-kitchen.jpg)
 
 ### Marked photo and the shopping list
 ![Numbered marks on the kitchen photo](docs/img/marked-photo.jpg)
@@ -151,7 +151,7 @@ Everything is saved in a folder on your own computer. Photos go only to the AI p
 
 ## Safety note
 
-Baby Proof suggests products; it is not a professional safety inspection. Only a screw-mounted gate is suggested for the top of stairs. Always follow each maker's instructions, check recalls at [cpsc.gov](https://www.cpsc.gov/Recalls), and supervise your child.
+Baby Proof suggests products; it is not a professional safety inspection. An AI photo scan can miss hazards, so walk through each room yourself too. Only a screw-mounted gate is suggested for the top of stairs. Always follow each maker's instructions, check recalls at [cpsc.gov](https://www.cpsc.gov/Recalls), and supervise your child.
 
 ## Uninstall
 
