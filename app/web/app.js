@@ -1,6 +1,6 @@
 /* TNet Baby Proof — renderer. Plain JS, no framework. */
 'use strict';
-const S = { data: null, catalog: null, plans: {}, vendor: false, view: 'house', roomId: null, photoIdx: 0, showAfter: false, busy: {}, invTab: 'all', invSearch: '', vendorTab: 'customers', stripeKeySaved: false, platform: 'win32' };
+const S = { data: null, catalog: null, plans: {}, vendor: false, view: 'house', roomId: null, photoIdx: 0, stageMode: null, baPos: 50, showMarks: true, busy: {}, invTab: 'all', invSearch: '', vendorTab: 'customers', stripeKeySaved: false, platform: 'win32' };
 
 const ROOM_TYPES = [
   ['kitchen', 'Kitchen', '🍳'], ['nursery', 'Nursery', '🍼'], ['living', 'Living room', '🛋️'], ['bathroom', 'Bathroom', '🛁'],
@@ -12,6 +12,15 @@ const typeInfo = t => ROOM_TYPES.find(r => r[0] === t) || ROOM_TYPES[ROOM_TYPES.
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// AI text can carry **bold** and [label](https://link). Show them as bold and safe links; everything else stays plain text.
+function richText(t) {
+  let h = esc(String(t || '').trim());
+  h = h.replace(/\[([^\]]{1,120})\]\((https:\/\/[^\s)]{1,400})\)/g, (m, label, url) => `<a href="#" data-link="${url}">${label}</a>`);
+  h = h.replace(/(^|[\s(])(https:\/\/[^\s<)]{4,400})/g, (m, pre, url) => `${pre}<a href="#" data-link="${url}">${url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]}</a>`);
+  h = h.replace(/\*\*([^*]{1,200})\*\*/g, '<b>$1</b>').replace(/(^|\s)\*([^*\n]{1,200})\*(?=\s|$|[.,!?])/g, '$1<i>$2</i>');
+  h = h.replace(/^\s*[-•]\s+/gm, '• ').replace(/\n/g, '<br>');
+  return h;
+}
 const money = n => '$' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const uid = p => p + '_' + Math.random().toString(16).slice(2, 10) + Date.now().toString(16).slice(-4);
 const EFFORT_LABELS = [['max', 'Max (most careful, default)'], ['xhigh', 'Extra high'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low (fastest)']];
@@ -91,11 +100,26 @@ function priceDate() {
   return ds.length ? ds[ds.length - 1] : S.catalog.updated;
 }
 
+
+// Simple line icons (drawn for Baby Proof), so the sidebar looks clean on every computer.
+const svg = d => `<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  house: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  report: svg('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>'),
+  install: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'),
+  inventory: svg('<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
+  settings: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  people: svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.4.2 4 1.8 4.5 4.3"/>'),
+  doc: svg('<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>'),
+  card: svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
+  lock: svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+};
+
 // ---------- layout ----------
 function renderTop() {
   const plan = S.plans[S.data.settings.plan] || {};
   const pill = $('#planPill');
-  pill.textContent = (plan.found ? '🧠 ' : '⚠️ ') + (plan.label || 'No AI plan');
+  pill.innerHTML = `<span class="dot"></span>${esc(plan.label || 'No AI plan')}${plan.found ? '' : ' · set up'}`;
   pill.className = 'pill' + (plan.found ? '' : ' warn');
   pill.onclick = () => go('settings');
   const vb = $('#vendorBtn');
@@ -115,17 +139,17 @@ function renderTop() {
 function renderNav() {
   const h = currentHouse();
   const items = [
-    ['house', '🏠', 'My house', h ? h.rooms.length : 0],
-    ['report', '🧾', 'House report'],
-    ['install', '🛠️', 'Installation'],
-    ['inventory', '📦', 'Inventory', S.catalog.products.length],
-    ['settings', '⚙️', 'Settings'],
+    ['house', ICON.house, 'My house', h ? h.rooms.length : 0],
+    ['report', ICON.report, 'House report'],
+    ['install', ICON.install, 'Installation'],
+    ['inventory', ICON.inventory, 'Inventory', S.catalog.products.length],
+    ['settings', ICON.settings, 'Settings'],
   ];
   let html = items.map(([v, i, l, c]) => `<button class="${S.view === v || (v === 'house' && S.view === 'room') ? 'active' : ''}" data-go="${v}">${i} ${l}${c != null ? `<span class="count">${c}</span>` : ''}</button>`).join('');
-  html += `<h4>Vendor</h4>`;
+  html += `<h4>PRO</h4>`;
   html += S.vendor
-    ? [['vendor', '👥', 'Customers'], ['proposal', '📄', 'Proposal'], ['vsettings', '💳', 'Pricing & Stripe']].map(([v, i, l]) => `<button class="${S.view === v ? 'active' : ''}" data-go="${v}">${i} ${l}</button>`).join('')
-    : `<button data-go="vendorlock">🔒 Vendor area</button>`;
+    ? [['vendor', ICON.people, 'Customers'], ['proposal', ICON.doc, 'Proposal'], ['vsettings', ICON.card, 'Pricing & Stripe']].map(([v, i, l]) => `<button class="${S.view === v ? 'active' : ''}" data-go="${v}">${i} ${l}</button>`).join('')
+    : `<button data-go="vendorlock">${ICON.lock} PRO for vendors</button>`;
   html += `<div class="foot">Free tool by <span class="tf">Transform<b style="color:var(--red)">ai</b>ton</span>.<br><a href="#" data-link="https://transformaiton.net/tools/tnet-baby-proof">Help</a> · <a href="#" data-link="https://transformaiton.net">More free tools</a></div>`;
   $('#nav').innerHTML = html;
 }
@@ -152,7 +176,7 @@ function viewHouse() {
   const pct = h.rooms.length ? Math.round(scanned / h.rooms.length * 100) : 0;
   const cust = S.data.customers.find(c => c.id === h.customerId);
   return `
-  <div class="row"><div><h1>${esc(h.name)}</h1><p class="sub">${cust ? 'Customer: ' + esc(cust.name) + ' · ' : ''}${h.rooms.length} room${h.rooms.length === 1 ? '' : 's'}, ${scanned} scanned · House total ${money(h.rooms.reduce((s, r) => s + roomCost(r), 0) * markupFactor())}</p></div>
+  <div class="row"><div><h1>${esc(h.name)}</h1><p class="sub">${cust ? 'Customer: ' + esc(cust.name) + ' · ' : ''}${h.rooms.length} room${h.rooms.length === 1 ? '' : 's'}, ${scanned} scanned · Amazon total ${money(h.rooms.reduce((s, r) => s + roomCost(r), 0))}</p></div>
   <div class="spacer"></div><button class="btn" data-act="renameHouse">Rename</button><button class="btn primary" data-go="report">See house report</button></div>
   <div class="progress" style="max-width:480px"><div style="width:${pct}%"></div></div>
   <h2>Rooms</h2>
@@ -162,9 +186,28 @@ function viewHouse() {
       const bg = r.photos[0] ? `style="background-image:url('${photoUrl(r.photos[0].file)}')"` : '';
       return `<div class="card room-card" data-room="${r.id}"><div class="thumb" ${bg}>${r.photos[0] ? '' : t[2]}</div>
       <div class="body"><div class="row"><b>${esc(r.name)}</b><div class="spacer"></div>${r.scan ? '<span class="badge green">Scanned</span>' : r.photos.length ? '<span class="badge amber">Ready to scan</span>' : '<span class="badge gray">Needs photos</span>'}</div>
-      <div class="meta">${r.photos.length} photo${r.photos.length === 1 ? '' : 's'} · ${lines.length} product${lines.length === 1 ? '' : 's'} · ${money(roomCost(r) * markupFactor())}</div></div></div>`;
+      <div class="meta">${r.photos.length} photo${r.photos.length === 1 ? '' : 's'} · ${lines.length} product${lines.length === 1 ? '' : 's'} · ${money(roomCost(r))}</div></div></div>`;
     }).join('')}
     <div class="add-card" data-act="addRoom"><div style="font-size:34px">＋</div>Add a room</div>
+  </div>`;
+}
+
+function stageMode(after) { return !after ? 'marked' : (S.stageMode || 'compare'); }
+function stageHtml(r, photo, after) {
+  const idx = r.photos.indexOf(photo);
+  const mode = stageMode(after);
+  const marks = (mode === 'marked' || S.showMarks !== false) ? `<div class="pinlayer">${pinsHtml(r, idx)}</div>` : '';
+  const ratio = photo.w && photo.h ? `${photo.w} / ${photo.h}` : '4 / 3';
+  const box = `aspect-ratio:${ratio};width:min(100%, calc(68vh * ${ratio}))`;
+  if (mode === 'marked') return `<div class="stage" style="${box}"><img src="${photoUrl(photo.file)}" alt="" data-measure="${esc(photo.id)}">${marks}</div>`;
+  if (mode === 'after') return `<div class="stage" style="${box}"><img src="${photoUrl(after.file)}" alt="">${marks}<span class="ba-tag r">After</span></div>`;
+  const pos = S.baPos == null ? 50 : S.baPos;
+  return `<div class="stage ba" id="ba" style="${box};--pos:${pos}%">
+    <img src="${photoUrl(after.file)}" alt="After">
+    <img class="ba-before" src="${photoUrl(photo.file)}" alt="Before" data-measure="${esc(photo.id)}">
+    ${marks}
+    <div class="ba-line"><div class="ba-knob"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+    <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
   </div>`;
 }
 
@@ -201,17 +244,24 @@ function viewRoom() {
   </div>
   ${r.scan && r.scan.note ? `<p class="note">${esc(r.scan.note)}</p>` : ''}
   ${photo && r.scan ? `
-  <h2>Where each fix goes</h2>
-  <div class="row" style="margin-bottom:10px">
-    <div class="toggle"><button class="${!S.showAfter || !after ? 'on' : ''}" data-act="showBefore">📍 Marked photo</button><button class="${S.showAfter && after ? 'on' : ''}" data-act="showAfter" ${after ? '' : 'disabled'}>✨ AI makeover</button></div>
-    ${plan.canDraw ? `<button class="btn" data-act="makeover" ${S.busy.makeover ? 'disabled' : ''}>${S.busy.makeover ? '<span class="spinner dark"></span> Drawing (a few minutes)...' : (after ? 'Redraw makeover' : '✨ Draw AI makeover')}</button>` : `<span class="small">AI makeover needs a ChatGPT plan (Settings). The marked photo works on every plan.</span>`}
+  <h2>${after ? 'Before and after' : 'Where each fix goes'}</h2>
+  <div class="row" style="margin-bottom:12px">
+    <div class="segmented">
+      <button class="${stageMode(after) === 'marked' ? 'on' : ''}" data-act="modeMarked">Marked</button>
+      <button class="${stageMode(after) === 'compare' ? 'on' : ''}" data-act="modeCompare" ${after ? '' : 'disabled'}>Before / After</button>
+      <button class="${stageMode(after) === 'after' ? 'on' : ''}" data-act="modeAfter" ${after ? '' : 'disabled'}>After</button>
+    </div>
+    ${after ? `<label class="switch"><input type="checkbox" id="showMarks" ${S.showMarks !== false ? 'checked' : ''}><span>Show marks</span></label>` : ''}
+    <div class="spacer"></div>
+    ${plan.canDraw ? `<button class="btn" data-act="makeover" ${S.busy.makeover ? 'disabled' : ''}>${S.busy.makeover ? '<span class="spinner dark"></span> Drawing the after picture (a few minutes)...' : (after ? 'Redraw after picture' : '✨ Draw the after picture')}</button>` : `<span class="small">A ChatGPT plan can also draw the room with every product installed. The marked photo works on every plan.</span>`}
   </div>
-  <div class="stage"><img src="${photoUrl((S.showAfter && after) ? after.file : photo.file)}" alt="">${(S.showAfter && after) ? '' : `<div class="pinlayer">${pinsHtml(r, r.photos.indexOf(photo))}</div>`}</div>
-  ${(S.showAfter && after) ? '<p class="note">AI illustration of the room with the products installed. It can move small things; use the marked photo for exact spots.</p>' : ''}
+  ${stageHtml(r, photo, after)}
+  ${after ? `<p class="note">${stageMode(after) === 'compare' ? 'Drag the handle to compare. ' : ''}The after picture is an AI illustration of the room with the products installed. It can move small things, so use the numbered marks for the exact spots.</p>` : ''}
   <p style="max-width:900px">${esc(r.scan.summary)}</p>
-  ${r.scan.advice && r.scan.advice.length ? `<div class="advice"><b>Alo's extra advice</b><ul>${r.scan.advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}` : ''}
+  ${r.scan.advice && r.scan.advice.length ? `<div class="advice"><b>Alo's extra advice</b><ul>${r.scan.advice.map(a => `<li>${richText(a)}</li>`).join('')}</ul></div>` : ''}` : ''}
   <div class="row" style="margin-top:26px"><h2 style="margin:0">Shopping list for this room</h2><div class="spacer"></div><button class="btn" data-act="addProduct">＋ Add product</button></div>
-  ${lines.length ? itemsTable(r, f) : `<div class="card empty">No products yet. Scan the room, or press + Add product.</div>`}
+  ${lines.length ? itemsTable(r, 1) : `<div class="card empty">No products yet. Scan the room, or press + Add product.</div>`}
+  ${lines.length && S.vendor ? `<p class="note vendor-note">Your customer's price for this room, with your ${esc(S.data.settings.markup)}% markup: <b>${money(roomCost(r) * f)}</b>. It shows in the Proposal.</p>` : ''}
   <div class="row" style="margin-top:18px"><button class="btn primary" data-act="nextRoom">＋ Add the next room</button><button class="btn" data-go="report">House report</button></div>`;
 }
 
@@ -240,7 +290,7 @@ function itemsTable(r, f) {
 
 function viewReport() {
   const h = currentHouse(); if (!h) return viewHouse();
-  const lines = houseLines(h); const f = markupFactor();
+  const lines = houseLines(h); const f = 1; const fv = markupFactor();
   const total = lines.reduce((s, l) => s + l.cost, 0);
   const units = lines.reduce((s, l) => s + l.packs, 0);
   if (!lines.length) return `<h1>House report</h1><div class="card empty"><div class="big">🧾</div>No products yet. Scan your rooms first.</div>`;
@@ -257,6 +307,8 @@ function viewReport() {
   ${lines.map(l => `<tr><td><span class="kicon">${kindOf(l.product).icon}</span><a href="#" data-asin="${esc(l.product.asin)}" class="pname">${esc(l.product.name)}</a></td><td class="small">${esc(l.rooms.join(', '))}</td><td class="num">${l.units}</td><td class="num">${l.packs}</td><td class="num">${money(l.product.price * f)}</td><td class="num"><b>${money(l.cost * f)}</b></td></tr>`).join('')}
   <tr class="total"><td>Total</td><td></td><td></td><td class="num">${units}</td><td></td><td class="num">${money(total * f)}</td></tr></tbody></table>
   <p class="note">Amazon prices as of ${esc(priceDate())}. Product prices and availability are subject to change; Amazon shows today's price in your cart. The cart button opens Amazon in your browser, where you sign in and check out yourself.</p>
+  ${S.vendor ? `<p class="note vendor-note">Your customer's price for the whole house, with your ${esc(S.data.settings.markup)}% markup${Number(S.data.settings.consultFee) ? ' and consultation fee' : ''}: <b>${money(total * fv + (Number(S.data.settings.consultFee) || 0))}</b>. It shows in the Proposal.</p>` : ''}
+  ${beforeAfterGallery(h)}
   <div class="row" style="margin-top:16px"><button class="btn primary" data-go="install">Next: installation →</button></div>`;
 }
 
@@ -318,8 +370,10 @@ function viewSettings() {
 }
 
 function viewVendorLock() {
-  return `<div class="card lock-card"><div style="font-size:48px">🔒</div><h1>Vendor area</h1><p class="sub">For people who baby-proof homes for clients: many customers and houses, your markup, a consultation fee, branded proposals and Stripe payments.</p>
-  <button class="btn primary big" data-act="vendorLogin">Enter vendor code</button></div>`;
+  return `<div class="card lock-card"><div class="pro-badge">PRO</div><h1>Baby Proof PRO</h1><p class="sub">For baby-proofing businesses and distributors who do it for clients.</p>
+  <ul class="pro-list"><li>Many customers, each with their own house and rooms</li><li>Your markup and a consultation fee</li><li>Branded proposals with the price per room and the total, as PDF or web page</li><li>Stripe payment links for the exact total, from your own Stripe account</li></ul>
+  <div class="pro-price"><b>$99</b><span>To get a PRO code, email <a href="#" data-mail="purchase@transformaiton.com">purchase@transformaiton.com</a></span></div>
+  <button class="btn primary big" data-act="vendorLogin">I have a PRO code</button></div>`;
 }
 
 function viewVendor() {
@@ -415,7 +469,7 @@ function modal(html, wide) { $('#modalCard').className = 'modal-card' + (wide ? 
 function closeModal() { $('#modal').className = 'modal hidden'; }
 
 function vendorLogin() {
-  modal(`<h2 style="margin-top:0">Vendor login</h2><p class="sub">Enter the vendor code to open customers, proposals, markup and Stripe.</p>
+  modal(`<h2 style="margin-top:0">Vendor login</h2><p class="sub">Enter your PRO code to open customers, proposals, markup and Stripe. No code yet? PRO is $99 from purchase@transformaiton.com.</p>
   <div class="field"><input id="vcode" type="password" placeholder="Vendor code" autofocus></div><div id="verr" class="small" style="color:#b42318"></div>
   <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="vgo">Unlock</button></div>`);
   const go2 = async () => {
@@ -577,19 +631,20 @@ const ACTS = {
       const byProd = new Map();
       for (const hz of res.hazards) { const cur = byProd.get(hz.productId) || { units: 0, whats: [] }; cur.units += hz.units; cur.whats.push(hz.what); byProd.set(hz.productId, cur); }
       r.items = [...byProd.entries()].map(([pid, v]) => ({ id: uid('it'), productId: pid, units: v.units, note: v.whats.join('; '), source: 'ai', installed: false })).concat(manual);
-      S.photoIdx = 0; S.showAfter = false; await save(); alo('scanned', 'dance');
+      S.photoIdx = 0; S.stageMode = null; await save(); alo('scanned', 'dance');
     } catch (e) { toast(e.message, true); alo('Hmm, that didn\'t work. Check the message at the bottom.'); }
     S.busy.scan = false; render();
   },
   makeover: async () => {
     const h = currentHouse(); const r = room(); const photo = r.photos[S.photoIdx] || r.photos[0];
-    S.busy.makeover = true; render(); alo('Drawing your room with everything installed... this takes about a minute.', 'busy');
-    try { const saved = await call('room:makeover', h.id, r.id, photo.id); r.makeovers = r.makeovers || {}; if (r.makeovers[photo.id]) call('photos:remove', r.makeovers[photo.id].file); r.makeovers[photo.id] = saved; S.showAfter = true; await save(); alo('Ta-da! Same room, zero baby hazards.', 'dance'); }
+    S.busy.makeover = true; render(); alo('Drawing your room with everything installed. This takes a few minutes.', 'busy');
+    try { const saved = await call('room:makeover', h.id, r.id, photo.id); r.makeovers = r.makeovers || {}; if (r.makeovers[photo.id]) call('photos:remove', r.makeovers[photo.id].file); r.makeovers[photo.id] = saved; S.stageMode = 'compare'; S.baPos = 50; await save(); alo('Ta-da! Same room, zero baby hazards.', 'dance'); }
     catch (e) { toast(e.message, true); alo('The drawing didn\'t work this time. The marked photo still shows every spot.'); }
     S.busy.makeover = false; render();
   },
-  showBefore: () => { S.showAfter = false; render(); },
-  showAfter: () => { S.showAfter = true; render(); },
+  modeMarked: () => { S.stageMode = 'marked'; render(); },
+  modeCompare: () => { S.stageMode = 'compare'; render(); },
+  modeAfter: () => { S.stageMode = 'after'; render(); },
   addProduct: () => productPicker(),
   cart: async () => {
     const lines = houseLines(currentHouse()).map(l => ({ asin: l.product.asin, qty: l.packs }));
@@ -653,15 +708,16 @@ function addPhotos(r, added) {
 
 // ---------- events ----------
 document.addEventListener('click', async e => {
+  const m = e.target.closest('[data-mail]'); if (m) { e.preventDefault(); call('link:mail'); return; }
   const t = e.target.closest('[data-go],[data-act],[data-room],[data-photo],[data-delphoto],[data-delitem],[data-newroom],[data-asin],[data-link],[data-copy],[data-plan],[data-tab],[data-edit],[data-delprod],[data-openroom],[data-editcust],[data-openhouse],[data-newhouse],[data-status]');
   if (!t) { if (e.target.id === 'modal') closeModal(); return; }
   const d = t.dataset;
   if (t.tagName === 'A') e.preventDefault();
   if (d.go) return go(d.go);
   if (d.act && ACTS[d.act]) return ACTS[d.act]();
-  if (d.room) { S.roomId = d.room; S.photoIdx = 0; S.showAfter = false; return go('room'); }
+  if (d.room) { S.roomId = d.room; S.photoIdx = 0; S.stageMode = null; S.baPos = 50; return go('room'); }
   if (d.delphoto != null) { e.stopPropagation(); const r = room(); const [p] = r.photos.splice(+d.delphoto, 1); call('photos:remove', p.file); if (r.scan) { r.scan.hazards = r.scan.hazards.filter(h => h.photo !== +d.delphoto).map(h => ({ ...h, photo: h.photo > +d.delphoto ? h.photo - 1 : h.photo })); } S.photoIdx = 0; save(); return render(); }
-  if (d.photo != null) { S.photoIdx = +d.photo; S.showAfter = false; return render(); }
+  if (d.photo != null) { S.photoIdx = +d.photo; S.baPos = 50; return render(); }
   if (d.delitem != null) { const r = room(); r.items.splice(+d.delitem, 1); save(); return render(); }
   if (d.newroom) { const h = currentHouse(); const t2 = typeInfo(d.newroom); const same = h.rooms.filter(r => r.type === d.newroom).length; const r = { id: uid('ro'), name: t2[1] + (same ? ' ' + (same + 1) : ''), type: d.newroom, notes: '', photos: [], items: [], scan: null }; h.rooms.push(r); save(); closeModal(); S.roomId = r.id; S.photoIdx = 0; alo('addRoom'); return go('room'); }
   if (d.asin) return call('link:product', d.asin);
@@ -689,6 +745,19 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => { if (e.target.id === 'invSearch') { S.invSearch = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#invSearch'); el.focus(); el.setSelectionRange(pos, pos); } });
 
 function afterRender() {
+  const ba = $('#ba');
+  if (ba) {
+    const set = e => { const b = ba.getBoundingClientRect(); S.baPos = Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100)); ba.style.setProperty('--pos', S.baPos + '%'); };
+    ba.onpointerdown = e => { if (e.target.closest('.pin')) return; ba.setPointerCapture(e.pointerId); ba.classList.add('drag'); set(e); };
+    ba.onpointermove = e => { if (ba.classList.contains('drag')) set(e); };
+    ba.onpointerup = ba.onpointercancel = () => ba.classList.remove('drag');
+  }
+  // remember each photo's shape so the stage, the marks and the after picture line up exactly
+  document.querySelectorAll('img[data-measure]').forEach(img => {
+    const fix = () => { const r = room(); const ph = r && r.photos.find(p => p.id === img.dataset.measure); if (ph && img.naturalWidth && (ph.w !== img.naturalWidth || ph.h !== img.naturalHeight)) { ph.w = img.naturalWidth; ph.h = img.naturalHeight; save(); render(); } };
+    if (img.complete) fix(); else img.onload = fix;
+  });
+  const sm = $('#showMarks'); if (sm) sm.onchange = () => { S.showMarks = sm.checked; render(); };
   const drop = $('#drop');
   if (drop) {
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
@@ -746,7 +815,7 @@ function houseContext() {
     const items = (r.items || []).map(i => { const p = prodById(i.productId); return p ? `${p.name} x${i.units}${i.installed ? ' (installed)' : ''}` : ''; }).filter(Boolean);
     return `- ${r.name} (${r.type}): ${r.photos.length} photos, ${r.scan ? 'scanned' : 'not scanned yet'}${items.length ? '; list: ' + items.join(', ') : ''}`;
   });
-  return `House: ${h.name}\n${rooms.join('\n') || 'No rooms yet.'}`;
+  return `House: ${h.name}${S.vendor ? ' (PRO vendor area is unlocked)' : ' (free version, PRO is locked)'}\nHouses saved: ${S.data.houses.length}\n${rooms.join('\n') || 'No rooms yet.'}`;
 }
 function toggleChat() {
   let box = $('#chat');
@@ -776,6 +845,15 @@ function addMsg(role, text, pending) { S.chat.push({ role, text, pending: !!pend
 function drawChat() {
   const log = $('#chatLog'); if (!log) return;
   log.textContent = '';
-  for (const m of S.chat) { const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'me' : 'bot') + (m.pending ? ' pending' : ''); d.textContent = m.text; log.appendChild(d); }
+  for (const m of S.chat) { const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'me' : 'bot') + (m.pending ? ' pending' : ''); if (m.role === 'user') d.textContent = m.text; else d.innerHTML = richText(m.text); log.appendChild(d); }
   log.scrollTop = log.scrollHeight;
+}
+
+
+// ---------- before & after gallery (house report) ----------
+function beforeAfterGallery(h) {
+  const pairs = [];
+  for (const r of h.rooms) for (const p of r.photos) { const a = r.makeovers && r.makeovers[p.id]; if (a) pairs.push({ r, p, a }); }
+  if (!pairs.length) return '';
+  return `<h2>Before and after</h2><div class="ba-grid">${pairs.map(({ r, p, a }) => `<div class="card ba-card" data-openroom="${r.id}"><div class="ba-mini"><img src="${photoUrl(p.file)}" alt="Before"><img src="${photoUrl(a.file)}" alt="After"></div><div class="row" style="padding:10px 4px 0"><b>${esc(r.name)}</b><div class="spacer"></div><span class="small">Before · After</span></div></div>`).join('')}</div>`;
 }

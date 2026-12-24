@@ -1,34 +1,57 @@
-<p align="center"><img src="app/build/icon.png" width="120" alt="TNet Baby Proof"></p>
+<p align="center"><img src="app/build/icon.png" width="110" alt="TNet Baby Proof"></p>
 <h1 align="center">TNet Baby Proof</h1>
-<p align="center"><b>Photograph each room. Your own AI finds every baby hazard, marks where each fix goes, and gives you the exact Amazon list, cost and install guide.</b><br>
-Free, open source, by <a href="https://transformaiton.net/tools/tnet-baby-proof">Transform<b>ai</b>ton</a>. No API key. No account with us.</p>
+<p align="center"><b>Photograph a room. Your own AI finds every baby hazard, shows the room before and after, and builds the Amazon list, the cost and the install guide.</b><br>
+Free and open source, by <a href="https://www.transformaiton.net/tools/tnet-baby-proof">Transform<b>ai</b>ton</a>. No API key. No account with us.</p>
 
 ```
 Setup github.com/transformaiton-ai/tnet-baby-proof
 ```
-<p align="center">Paste that line into <b>Claude Code</b> or <b>Codex</b>. It installs Baby Proof, puts it on your Desktop, and the AI runs on that plan: your Claude plan from Claude Code, your ChatGPT plan from Codex.</p>
+<p align="center">Paste that line into <b>Claude Code</b> or <b>Codex</b>. It installs Baby Proof, puts it on your Desktop, and runs the AI on that plan.</p>
 
-![Marked photo: every red dot is a fix](docs/img/marked-photo.jpg)
+![Before and after: the bedroom with the fireplace fenced off, every fix numbered](docs/img/before-after-bedroom.jpg)
 
-## What it does
+## Everything it does
 
 | | |
 |---|---|
-| 📸 **Room by room** | Add a room, take a few photos from different corners, add notes ("crawling, 9 months"). |
-| 🧠 **Your own AI plan** | The plan of the assistant that installed it: Claude Opus 5.6 on a Claude plan, GPT-6.3 Astra on a ChatGPT plan. No API key, nothing to pay us. |
-| 🎚️ **Effort** | Starts at Max for the most careful scan. Lower it in Settings to save time and plan usage. |
-| 📱 **Phone and iPad photos** | Press **Phone photos**, scan the QR code, and take room photos with your phone on the same Wi-Fi. They land in the room on your computer. |
+| 📸 **Room by room** | Add a room, take a few photos from different corners and add a note like "crawling, 10 months". Up to 12 photos per room. |
+| 📱 **Phone and iPad photos** | Press **Phone photos** and scan the QR code. Take the photos with your phone on the same Wi-Fi, and they land in the room on your computer. |
+| 🧠 **The strongest AI on your plan** | Claude Opus 5.6 on a Claude plan, GPT-6.3 Astra on a ChatGPT plan, at Max effort by default. No API key, nothing to pay us. |
+| 📍 **Numbered marks** | Red numbered marks on your real photo show exactly where each fix goes. Hover a mark to see what it is and why. |
+| ↔️ **Before and after** | On a ChatGPT plan, Baby Proof draws the room with every gate, lock and guard installed. Drag the slider to compare. |
+| 🛍️ **The exact shopping list** | Every product with how many spots, how many packs to buy, the price, the room total and an install guide. Alo adds extra advice for anything no product fixes. |
+| 🧾 **House report** | Totals per room and for the whole house, a before and after gallery, and a PDF to keep. |
+| 🛒 **One-click Amazon cart** | The whole house, every product and quantity, in one Amazon cart. You sign in and check out on Amazon. |
+| 🛠️ **Installation** | A room-by-room checklist with steps for every product. Tick each one as you go. |
+| 📦 **Inventory** | 50 top baby-proofing products to start. Add any product by pasting its Amazon link, edit, delete, and sync prices. |
 | 💬 **Ask Alo** | Chat with Alo about baby-proofing, your list or how to install something. |
-| 📍 **Marked photos** | Red numbered dots on your real photo show exactly where each product goes. |
-| ✨ **AI makeover** | With a ChatGPT plan, Baby Proof redraws the room with every product installed. |
-| 🛒 **One-click Amazon cart** | The whole house, every product and quantity, in one Amazon cart. You check out yourself. |
-| 🛠️ **Installation mode** | Room-by-room checklist with steps for every product. Alo dances when a room is done. |
-| 📦 **Inventory** | 50 top baby-proofing products to start. Add any product by pasting its Amazon link, edit, delete, sync prices. |
-| 💼 **Vendor area** | For baby-proofing pros: customers, many houses, markup %, consultation fee, branded proposals, Stripe payment links. Opens with the vendor code. |
+| 💼 **PRO for vendors** | Customers, a house per customer, markup, consultation fee, branded proposals and Stripe payment links. $99. |
 
-![Phone photos: scan the QR code with your phone](docs/img/phone-qr.jpg)
-![Shopping list](docs/img/room-list.jpg)
-![House report](docs/img/house-report.jpg)
+![Before and after: the kitchen, each fix numbered](docs/img/before-after-kitchen.jpg)
+
+### Marked photo and the shopping list
+![Numbered marks on the kitchen photo](docs/img/marked-photo.jpg)
+![The kitchen's shopping list with packs, prices and install guides](docs/img/room-list.jpg)
+
+### Extra advice
+![Alo's extra advice and the bedroom's shopping list](docs/img/advice-and-list.jpg)
+
+### Phone photos by QR code
+![The Phone photos window with its QR code](docs/img/phone-photos.jpg)
+
+### House report and the Amazon cart
+![The house report with totals and the Add all to Amazon cart button](docs/img/house-report.jpg)
+![The before and after gallery in the house report](docs/img/before-after-gallery.jpg)
+
+### Installation
+![The installation checklist with steps per product](docs/img/installation.jpg)
+
+### Ask Alo
+![Ask Alo answering questions about drawers and the PRO version](docs/img/ask-alo.jpg)
+
+### Inventory and settings
+![The inventory of 50 products](docs/img/inventory.jpg)
+![Settings: your AI plan, the model it asks for, and the effort setting](docs/img/settings-effort.jpg)
 
 ## Install
 
@@ -60,34 +83,39 @@ Baby Proof runs the same command-line tool your assistant runs, signed in with y
 
 | Installed from | Plan it uses | Model it asks for | After picture |
 |---|---|---|---|
-| Claude Code | Your Claude plan (Pro or higher) | Claude Opus 5.6 | Marked photo |
-| Codex | Your ChatGPT plan | GPT-6.3 Astra | Marked photo + AI redraw of the room |
-| Gemini CLI | Your Google account | Your plan's default | Marked photo |
-
-![Settings: your plan, the model it asks for, and the effort setting](docs/img/ask-alo.jpg)
+| Claude Code | Your Claude plan (Pro or higher) | Claude Opus 5.6 | Numbered marks |
+| Codex | Your ChatGPT plan | GPT-6.3 Astra | Numbered marks + the room drawn with everything installed |
+| Gemini CLI | Your Google account | Your plan's default | Numbered marks |
 
 Settings shows the plan, lets you switch, and has **Test my plan**. Effort goes from Low to Max and starts at Max. Your photos stay on your computer and go only to your AI plan.
 
 ## How to use
 
-1. **My house:** press **Add a room**, pick the type.
+1. **My house:** press **Add a room** and pick the type.
 2. Add 1 to 12 photos: press the box or drop files on it, or press **Phone photos** and scan the QR code with your phone or iPad (same Wi-Fi). Add notes if you like.
-3. Press **Scan this room**. Red dots appear on the photo; the shopping list fills in with counts, packs, prices and install steps.
-4. Missing something? **+ Add product** picks any product from the inventory with your own note.
-5. Repeat for every room, then open **House report**: totals per room and for the house.
-6. Press **Add all to Amazon cart**. Amazon opens in your browser with everything in the cart; sign in and order.
-7. When the box arrives, open **Installation** and tick each item as you install it.
+3. Press **Scan this room**. Numbered marks appear on the photo, and the shopping list fills in with counts, packs, prices and install steps.
+4. On a ChatGPT plan, press **Draw the after picture**, then drag the **Before / After** slider.
+5. Missing something? **+ Add product** picks any product from the inventory, with your own note.
+6. Repeat for every room, then open **House report** for the totals and the before and after gallery.
+7. Press **Add all to Amazon cart**. Amazon opens in your browser with everything in the cart; sign in and order.
+8. When the box arrives, open **Installation** and tick each item as you install it.
 
-## Vendor area
+## Baby Proof PRO, for vendors and distributors: $99
 
-Press **VENDOR LOGIN** at the top right and type the vendor code. Then you get:
+For businesses that baby-proof homes for clients, and for distributors. To get a PRO code, email **[purchase@transformaiton.com](mailto:purchase@transformaiton.com)**.
 
-- **Customers:** many customers, each with one or more houses and their rooms.
-- **Pricing:** markup % (100% means double: a $10.00 item shows as $20.00) and a consultation fee added once per house.
+![The PRO screen](docs/img/pro.jpg)
+
+- **Customers:** many customers, each with their own house and rooms.
+- **Pricing:** markup % (100% means double: a $10.00 item sells for $20.00) and a consultation fee added once per house. Your room lists keep showing Amazon prices, with your customer's price beside them.
 - **Proposal:** a branded page and PDF with the plan room by room, the price per room and the total. Your cost and markup never show.
 - **Stripe:** paste your own restricted Stripe key (Products, Prices and Payment Links: Write; Checkout Sessions: Read). Baby Proof makes a payment link for the exact total. The key is encrypted on your computer and sent only to Stripe. Or use a pay-what-you-want Stripe link instead.
 
-### Vendor codes (owner only)
+Press **VENDOR LOGIN** at the top right and enter your PRO code.
+
+![A PRO proposal with cost, markup, fee and profit](docs/img/pro-proposal.jpg)
+
+### PRO codes (owner only)
 
 Codes are never stored anywhere. `app/vendor-lock.json` holds only salted scrypt hashes: the owner's code plus one code for each vendor. Every copy of the app reads the newest `app/vendor-lock.json` from this repo at vendor login and at each start, so changes work right away.
 

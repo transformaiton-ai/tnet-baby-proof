@@ -244,6 +244,7 @@ Rules:
 - "units" is how many spots need that product in this room (for example 5 outlets = 5). Do not count packs.
 - For each spot, give the photo index (0 = first photo) and where it is in that photo as x and y from 0 to 1 (0,0 = top-left, 1,1 = bottom-right), at the center of the thing to fix.
 - If something risky has no product in the catalog, add it to "advice" in plain words.
+- Write "summary" and every "advice" line as plain text: no markdown, no links, no web addresses, each advice line one or two short sentences (under 220 characters). At most 8 advice lines, most important first.
 - Do not invent hazards you cannot see. If a photo is too dark or blurry, say so in "advice".
 
 Answer with ONLY this JSON, no other text:
@@ -281,7 +282,7 @@ function validateScan(raw, catalog, photoCount) {
       why: String(h.why || '').slice(0, 300),
     });
   }
-  const advice = (Array.isArray(raw.advice) ? raw.advice : []).map(a => String(a).slice(0, 300));
+  const advice = (Array.isArray(raw.advice) ? raw.advice : []).slice(0, 10).map(a => String(a).slice(0, 400));
   if (dropped.length) advice.push(`The AI also mentioned ${dropped.join(', ')}, which no catalog product fixes yet. You can add a product for it in Inventory.`);
   return { summary: String(raw.summary || '').slice(0, 600), hazards, advice };
 }
@@ -297,13 +298,29 @@ async function scanRoom(plan, { room, catalog, photoPaths, effort }) {
 }
 
 // ---------- Alo chat ----------
+const APP_GUIDE = `How TNet Baby Proof works (only describe features from this list):
+- My house: the free version has one house. Press Add a room, pick the room type, add notes like the baby's age.
+- Photos: up to 12 per room. Press Add photos or drop files on the box, or press Phone photos and scan the QR code with a phone or iPad on the same Wi-Fi.
+- Scan room: the AI looks at the photos, puts numbered red marks where each fix goes and fills the room's shopping list with packs, prices and an install guide per product. Scan again after adding photos.
+- After picture (ChatGPT plan only): press Draw the after picture to see the room with every product installed, then drag the Before / After slider.
+- + Add product: add any product from the inventory to a room by hand.
+- House report: totals per room and for the house, a before and after gallery, Save PDF, and Add all to Amazon cart (Amazon opens with everything in the cart; the parent checks out there).
+- Installation: room-by-room checklist with steps; tick each item when it is installed.
+- Inventory: 50 starter products. Add any product by pasting its Amazon link, edit, delete, and Sync prices.
+- Settings: which AI plan (Claude via Claude Code, ChatGPT via Codex, or Gemini), Test my plan, and Effort from Low to Max (Max is the default and the most careful).
+- PRO version (vendor area), for baby-proofing businesses and distributors: many customers, a house per customer, markup %, consultation fee, branded proposals with the price per room, and Stripe payment links. It opens with a PRO code from VENDOR LOGIN; codes are $99 from purchase@transformaiton.com. A second house for the parent's own use also needs PRO.
+- UPDATE TO LATEST at the bottom installs new versions. Help is at transformaiton.net/tools/tnet-baby-proof.`;
+
 function chatPrompt(history, context) {
   const lines = history.slice(-12).map(m => `${m.role === 'user' ? 'Parent' : 'Alo'}: ${m.text}`).join('\n');
   return `You are Alo, the friendly robot helper inside TNet Baby Proof, a free app by Transformaiton.net that helps parents baby-proof their home.
 Answer the parent's last message in 1 to 4 short, warm, plain sentences. Be practical and specific. A little humor is fine.
-You help with baby-proofing questions, the products in their list, how to install them, and how to use the app
-(add rooms, add photos from the computer or from a phone with the QR code, Scan room, Report, Install, Inventory, Settings).
+Write plain text only: no markdown, no asterisks, no headings, no links. Name app buttons in plain words, like the Scan room button.
+You help with baby-proofing questions, the products in their list, how to install them, and how to use the app.
+When they ask how to do something in the app, answer from the guide below and never invent a menu, button or feature. If the app can't do it, say so plainly.
 For anything medical or an emergency, tell them to call their doctor or 911. Never invent prices; prices are in the app.
+
+${APP_GUIDE}
 
 What the app knows about their house right now:
 ${context}

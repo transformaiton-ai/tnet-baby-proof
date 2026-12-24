@@ -69,7 +69,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); openSafe(url); } });
 }
 
-const SAFE_HOSTS = ['amazon.com', 'transformaiton.net', 'transformaiton.com', 'stripe.com', 'cpsc.gov', 'claude.ai', 'claude.com', 'chatgpt.com', 'openai.com', 'github.com', 'google.com', 'nodejs.org', 'saferproducts.gov'];
+const SAFE_HOSTS = ['amazon.com', 'transformaiton.net', 'transformaiton.com', 'stripe.com', 'cpsc.gov', 'claude.ai', 'claude.com', 'chatgpt.com', 'openai.com', 'github.com', 'google.com', 'nodejs.org', 'saferproducts.gov', 'healthychildren.org', 'aap.org', 'safekids.org', 'nhtsa.gov', 'cdc.gov'];
 function openSafe(url) {
   try {
     const u = new URL(url);
@@ -241,6 +241,8 @@ handle('cart:open', lines => {
   return url;
 });
 handle('link:open', url => { openSafe(url); return true; });
+// The PRO purchase address is fixed here; the page can't choose another one.
+handle('link:mail', () => { shell.openExternal('mailto:purchase@transformaiton.com?subject=' + encodeURIComponent('TNet Baby Proof PRO')); return true; });
 handle('link:product', asin => {
   const cat = catalog();
   const tag = (cat.amazon && cat.amazon.tagEnabled && cat.amazon.associateTag) || '';

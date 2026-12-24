@@ -169,3 +169,129 @@ footer.tnet img{height:13px;width:auto}
 .msg.pending{opacity:.6}
 .chat-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
 .chat-form input{flex:1}
+
+/* ===================================================================================================
+   Look and feel v2.1: calm, light and roomy. System fonts only (no font files), soft shadows,
+   pill buttons, hairline dividers, a frosted top bar and sidebar.
+   =================================================================================================== */
+:root{--blue:#0a6cff;--blue2:#0057d9;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);--bg:#f5f5f7;--card:#fff;--soft:#eef4ff;--red:#ff3b30;--green:#1a9e55;--amber:#c77700;--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.05)}
+html,body{font-family:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;letter-spacing:-.005em;background:var(--bg)}
+input,select,textarea{border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(10,108,255,.15)}
+.topbar{height:56px;background:rgba(255,255,255,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-bottom:1px solid var(--line);padding:0 18px}
+.brand-alo{width:34px;height:36px;filter:none}
+.brand-name{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.brand-by{font-size:11px;color:var(--muted);opacity:1}
+.house-switch select{background:#fff;color:var(--ink);border-color:rgba(0,0,0,.12);max-width:340px}
+.pill{background:rgba(0,0,0,.05);color:var(--ink);font-weight:600;cursor:pointer;padding:6px 12px}
+.pill.warn{background:#fff4e5;color:#8a4b00}
+.vendor-btn{background:var(--ink);color:#fff;border-radius:980px;padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.vendor-btn.on{background:var(--green)}
+#chatBtn{border-radius:980px;padding:7px 14px;background:rgba(0,0,0,.05);border:0;font-weight:600}
+.layout{height:calc(100% - 56px - 30px)}
+.nav{width:228px;background:rgba(246,246,248,.9);border-right:1px solid var(--line);padding:14px 10px}
+.nav h4{font-size:11px;letter-spacing:.06em;color:#8e8e93;font-weight:600;margin:20px 12px 6px}
+.nav button{padding:8px 12px;border-radius:8px;font-weight:500;color:var(--ink);gap:10px}
+.nav button .ico{color:#6e6e73;flex-shrink:0}
+.nav button:hover{background:rgba(0,0,0,.05)}
+.nav button.active{background:rgba(10,108,255,.1);color:var(--blue)}
+.nav button.active .ico{color:var(--blue)}
+.nav .count{background:transparent;color:#8e8e93;font-weight:500}
+.nav button.active .count{background:transparent;color:var(--blue)}
+.nav .foot{background:transparent;border-top:1px solid var(--line);border-radius:0;margin:20px 4px 0;padding:14px 8px 0}
+.view{padding:34px 42px 140px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.025em;margin-bottom:6px}
+h2{font-size:19px;font-weight:650;letter-spacing:-.015em;margin:34px 0 12px}
+h3{font-size:15px;font-weight:650}
+.sub{font-size:14.5px;color:var(--muted)}
+.btn{border-radius:980px;border:0;background:rgba(0,0,0,.06);padding:9px 17px;font-weight:600;color:var(--ink);transition:background .15s,transform .05s}
+.btn:hover{background:rgba(0,0,0,.09);border:0}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue2)}
+.btn.big{padding:12px 22px;font-size:15px}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:rgba(0,0,0,.05)}
+.btn.danger{color:#d70015}
+.btn.amazon{background:#ffd814;color:#0f1111}
+.btn.amazon:hover{background:#f7ca00}
+.card{border:0;border-radius:18px;box-shadow:var(--shadow);padding:20px}
+.grid{gap:20px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.room-card .thumb{height:160px}
+.room-card .body{padding:14px 16px 16px}
+.room-card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.09)}
+.add-card{border:1.5px dashed rgba(0,0,0,.15);color:var(--blue);font-weight:600;border-radius:18px;min-height:230px}
+.badge{font-weight:600;background:rgba(10,108,255,.1);color:var(--blue)}
+.badge.green{background:rgba(26,158,85,.12);color:#11743d}.badge.amber{background:rgba(255,149,0,.14);color:#8a4b00}.badge.gray{background:rgba(0,0,0,.06);color:#555}
+.progress{height:6px;background:rgba(0,0,0,.07)}
+.progress>div{background:var(--blue)}
+.photo-thumb{border-radius:12px;border-width:2px;box-shadow:var(--shadow)}
+.photo-thumb.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,108,255,.2)}
+.drop{border:1.5px dashed rgba(0,0,0,.15);border-radius:12px;color:var(--blue);font-weight:600;background:#fff}
+.drop.phone{border:0;background:#fff;box-shadow:var(--shadow)}
+.stage{border-radius:20px;background:#111;max-width:1000px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}
+.pin{background:var(--red);width:28px;height:28px;border-width:2.5px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
+.pin .tip{border-radius:12px;font-weight:500;box-shadow:0 14px 40px rgba(0,0,0,.2)}
+/* before / after compare */
+.ba{cursor:ew-resize;touch-action:none;user-select:none}
+.ba .ba-before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.ba .pinlayer{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.ba-line{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;background:#fff;transform:translateX(-1px);box-shadow:0 0 12px rgba(0,0,0,.35);z-index:3;pointer-events:none}
+.ba-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#1d1d1f;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.ba-tag{position:absolute;top:14px;z-index:4;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);padding:5px 11px;border-radius:980px;pointer-events:none}
+.ba-tag.l{left:14px}.ba-tag.r{right:14px}
+.segmented{display:inline-flex;background:rgba(0,0,0,.06);border-radius:10px;padding:3px}
+.segmented button{border:0;background:none;padding:7px 14px;border-radius:8px;font-weight:600;color:var(--ink);font-size:13px}
+.segmented button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.segmented button:disabled{opacity:.35;cursor:default}
+.switch{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}
+.switch input{accent-color:var(--blue);width:16px;height:16px}
+.ba-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.ba-card{cursor:pointer;padding:12px}
+.ba-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:12px;overflow:hidden}
+.ba-mini img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+table{border-radius:18px;box-shadow:var(--shadow)}
+th{background:#fff;color:#8e8e93;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr.total td{background:#fafafa}
+.pname{font-weight:600}
+.pname a{color:var(--ink)}
+.pname a:hover{color:var(--blue)}
+.advice{background:#fff;border:0;border-radius:18px;box-shadow:var(--shadow);padding:18px 22px;margin-top:16px}
+.advice b{font-size:15px}
+.advice ul{margin:10px 0 0;padding-left:18px}
+.advice li{margin:6px 0;line-height:1.45;color:#3a3a3c}
+.kpis{gap:16px}
+.kpi{border:0;border-radius:18px;box-shadow:var(--shadow);padding:18px 20px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.modal{background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.modal-card{border-radius:22px;padding:28px;box-shadow:0 40px 100px rgba(0,0,0,.3)}
+.plan-opt{border:1.5px solid rgba(0,0,0,.08);border-radius:16px}
+.plan-opt.on{border-color:var(--blue);background:rgba(10,108,255,.05)}
+.toast{background:rgba(29,29,31,.92);backdrop-filter:blur(10px);border-radius:14px}
+.tabs button{border:0;background:rgba(0,0,0,.05);font-weight:600}
+.tabs button.on{background:var(--ink)}
+.alo-bubble{border:0;border-radius:18px 18px 6px 18px;box-shadow:0 10px 40px rgba(0,0,0,.12);font-weight:500}
+.vendor-note{background:rgba(26,158,85,.08);color:#11743d;padding:10px 14px;border-radius:12px;font-size:13px}
+.lock-card{max-width:560px;padding:40px;text-align:center}
+.pro-badge{display:inline-block;font-weight:800;letter-spacing:.08em;font-size:13px;color:#fff;background:linear-gradient(135deg,#0a6cff,#7c3aed);padding:6px 14px;border-radius:980px;margin-bottom:14px}
+.pro-list{text-align:left;max-width:420px;margin:14px auto 20px;padding-left:20px;color:#3a3a3c;line-height:1.7}
+.pro-price{display:flex;flex-direction:column;gap:4px;align-items:center;margin:0 0 22px}
+.pro-price b{font-size:40px;letter-spacing:-.03em}
+.pro-price span{color:var(--muted);font-size:13.5px}
+footer.tnet{background:rgba(246,246,248,.95);border-top:1px solid var(--line)}
+.chat{border:0;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.2)}
+.chat-head{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.chat-head .btn{color:var(--ink);background:rgba(0,0,0,.05);border:0}
+.msg{border-radius:18px;padding:9px 13px}
+.msg.bot{background:#f0f0f3}
+.msg.me{background:var(--blue)}
+.code-box{background:#1d1d1f;border-radius:12px}
+code,.code{background:#1d1d1f}
+.card.room-card{padding:0}
+.ba .pinlayer{clip-path:none}
+.pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+.pill.warn .dot{background:var(--amber)}
+#chatBtn img{width:20px;height:22px;object-fit:contain;margin:-3px 0}
