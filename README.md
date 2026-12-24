@@ -8,6 +8,8 @@ Setup github.com/transformaiton-ai/tnet-baby-proof
 ```
 <p align="center">Paste that line into <b>Claude Code</b> or <b>Codex</b>. It installs Baby Proof, puts it on your Desktop, and runs the AI on that plan.</p>
 
+![Baby Proof in action: numbered marks, the before and after slider, the shopping list and the Amazon cart](docs/gif/00-baby-proof-highlights.gif)
+
 ![Before and after: the bedroom with the fireplace fenced off, every fix numbered](docs/img/before-after-bedroom.jpg)
 
 ## Everything it does
