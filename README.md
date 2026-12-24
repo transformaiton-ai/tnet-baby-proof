@@ -27,6 +27,20 @@ Setup github.com/transformaiton-ai/tnet-baby-proof
 | 💬 **Ask Alo** | Chat with Alo about baby-proofing, your list or how to install something. |
 | 💼 **PRO for vendors** | Customers, a house per customer, markup, consultation fee, branded proposals and Stripe payment links. $99. |
 
+## See each feature
+
+<table>
+<tr><td width="50%" align="center"><b>Room by room photos</b><br><img src="docs/gif/01-room-photos.gif" width="100%" alt="Room by room photos"></td><td width="50%" align="center"><b>Phone and iPad photos by QR code</b><br><img src="docs/gif/02-phone-photos.gif" width="100%" alt="Phone and iPad photos by QR code"></td></tr>
+<tr><td width="50%" align="center"><b>Scan with your own AI plan</b><br><img src="docs/gif/03-ai-scan.gif" width="100%" alt="Scan with your own AI plan"></td><td width="50%" align="center"><b>A numbered mark for each fix</b><br><img src="docs/gif/04-numbered-marks.gif" width="100%" alt="A numbered mark for each fix"></td></tr>
+<tr><td width="50%" align="center"><b>Before and after slider</b><br><img src="docs/gif/05-before-after.gif" width="100%" alt="Before and after slider"></td><td width="50%" align="center"><b>The exact shopping list</b><br><img src="docs/gif/06-shopping-list.gif" width="100%" alt="The exact shopping list"></td></tr>
+<tr><td width="50%" align="center"><b>Alo's extra advice and install guides</b><br><img src="docs/gif/07-alo-advice.gif" width="100%" alt="Alo's extra advice and install guides"></td><td width="50%" align="center"><b>House report</b><br><img src="docs/gif/08-house-report.gif" width="100%" alt="House report"></td></tr>
+<tr><td width="50%" align="center"><b>One-click Amazon cart</b><br><img src="docs/gif/09-amazon-cart.gif" width="100%" alt="One-click Amazon cart"></td><td width="50%" align="center"><b>Installation checklist</b><br><img src="docs/gif/10-installation.gif" width="100%" alt="Installation checklist"></td></tr>
+<tr><td width="50%" align="center"><b>Inventory of 50 products</b><br><img src="docs/gif/11-inventory.gif" width="100%" alt="Inventory of 50 products"></td><td width="50%" align="center"><b>Ask Alo</b><br><img src="docs/gif/12-ask-alo.gif" width="100%" alt="Ask Alo"></td></tr>
+<tr><td width="50%" align="center"><b>PRO for vendors</b><br><img src="docs/gif/13-pro.gif" width="100%" alt="PRO for vendors"></td></tr>
+</table>
+
+The full demo video is on the [tool page](https://www.transformaiton.net/tools/tnet-baby-proof).
+
 ![Before and after: the kitchen with the cabinet, oven and dishwasher locks, each fix numbered](docs/img/before-after-kitchen.jpg)
 
 ### Marked photo and the shopping list
