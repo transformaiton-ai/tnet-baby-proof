@@ -52,8 +52,10 @@ jobs:
           if ('${{ matrix.holder }}' -eq 'explorer') { Start-Process explorer.exe $app }
           Start-Sleep 2
           $env:ELECTRON_RUN_AS_NODE = '1'
-          & $exe test\update-harness.cjs $app $main.ProcessId ${{ matrix.helper }}
-          if ($LASTEXITCODE) { throw 'Download step failed' }
+          # electron.exe is a windowed program, so wait for it explicitly.
+          $h = Start-Process -FilePath $exe -ArgumentList 'test\update-harness.cjs', "`"$app`"", $main.ProcessId, '${{ matrix.helper }}' -Wait -PassThru -NoNewWindow -RedirectStandardOutput h-out.txt -RedirectStandardError h-err.txt
+          Get-Content h-out.txt, h-err.txt
+          if ($h.ExitCode) { throw 'Download step failed' }
           Remove-Item Env:ELECTRON_RUN_AS_NODE
           Stop-Process -Id $main.ProcessId
           $temp = (Get-ChildItem "$env:USERPROFILE\.transformaiton\updates" -Directory | Sort-Object CreationTime | Select-Object -Last 1).FullName
