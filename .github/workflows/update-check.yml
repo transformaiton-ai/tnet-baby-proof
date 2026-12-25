@@ -56,7 +56,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'Download step failed' }
           Remove-Item Env:ELECTRON_RUN_AS_NODE
           Stop-Process -Id $main.ProcessId
-          $temp = Get-Content "$env:TEMP\tnet-update-temp.txt"
+          $temp = (Get-ChildItem "$env:USERPROFILE\.transformaiton\updates" -Directory | Sort-Object CreationTime | Select-Object -Last 1).FullName
+          Write-Host "Update folder: $temp"
           for ($i = 0; $i -lt 60; $i++) {
             Start-Sleep 1
             if (Test-Path "$temp\failure.log") { break }
