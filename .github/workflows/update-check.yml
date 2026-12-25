@@ -1,0 +1,49 @@
+name: Update check
+# Installs an older Baby Proof the way customers do, opens it like the Desktop shortcut does,
+# and runs that copy's own UPDATE TO LATEST path (download from GitHub, swap, restart) on real Windows.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  windows-update:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        from: [6643a3e, 4449792]   # v2.0.0 and v2.1.1
+        child: [none, ai-cli]      # ai-cli: a leftover AI command-line process started from the app folder
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Install the older version
+        shell: pwsh
+        run: |
+          git worktree add ..\old ${{ matrix.from }}
+          powershell -NoProfile -ExecutionPolicy Bypass -File ..\old\install.ps1 -NoLaunch -Ai claude
+          Get-Content "$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof\tnet.json"
+      - name: Open it like the Desktop shortcut, then press UPDATE TO LATEST
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem "$env:USERPROFILE\.transformaiton\runtime\*\electron.exe" | Select-Object -First 1).FullName
+          $app = "$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof"
+          $p = Start-Process -FilePath $exe -ArgumentList "`"$app`"" -WorkingDirectory $app -PassThru
+          Start-Sleep 8
+          if ('${{ matrix.child }}' -eq 'ai-cli') {
+            Start-Process -FilePath powershell -ArgumentList '-NoProfile','-Command','Start-Sleep 300' -WorkingDirectory $app -WindowStyle Hidden
+          }
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          & $exe test\update-harness.cjs $app $p.Id
+          if ($LASTEXITCODE) { throw 'Download step failed' }
+          Remove-Item Env:ELECTRON_RUN_AS_NODE
+          Stop-Process -Id $p.Id
+          Start-Sleep 25
+          $temp = Get-Content "$env:TEMP\tnet-update-temp.txt"
+          if (Test-Path "$temp\failure.log") { Write-Host "failure.log:"; Get-Content "$temp\failure.log" }
+          $v = (Get-Content "$app\tnet.json" -Raw | ConvertFrom-Json).version
+          $want = (Get-Content tnet.json -Raw | ConvertFrom-Json).version
+          Write-Host "Installed after update: $v (GitHub main: $want)"
+          Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Select-Object ProcessId, CommandLine | Format-List
+          if ($v -ne $want) { throw "Update did not complete: still $v" }
