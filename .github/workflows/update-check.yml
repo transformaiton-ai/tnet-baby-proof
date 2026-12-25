@@ -60,7 +60,8 @@ jobs:
           for ($i = 0; $i -lt 60; $i++) {
             Start-Sleep 1
             if (Test-Path "$temp\failure.log") { break }
-            $v = (Get-Content "$app\tnet.json" -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json).version
+            $v = $null
+            try { $v = (Get-Content "$app\tnet.json" -Raw | ConvertFrom-Json).version } catch {}
             if ($v -and $v -ne '2.1.0' -and $v -ne '2.0.0') { Start-Sleep 8; break }
           }
           if (Test-Path "$temp\failure.log") { Write-Host "failure.log:"; Get-Content "$temp\failure.log" }
