@@ -59,3 +59,35 @@ test('versions match for the updater', () => {
   const m = require('../tnet.json'), pkg = require('../app/package.json');
   assert.equal(m.version, pkg.version); assert.equal(pkg.name, m.id); assert.equal(m.app, 'app');
 });
+test('cart link always has a tag, a neutral one when the affiliate tag is off', () => {
+  const u = new URL(cat.cartUrl([{ asin: 'B07KDYM2WL', qty: 2 }], ''));
+  assert.equal(u.searchParams.get('tag'), '0'); assert.equal(u.searchParams.get('AssociateTag'), null);
+  assert.equal(new URL(cat.cartUrl([{ asin: 'B07KDYM2WL', qty: 2 }], 'abc-20')).searchParams.get('tag'), 'abc-20');
+});
+test('customers get a general name for every product, with no brand, size or number', () => {
+  const list = cat.effective(catalog, { edited: { 'tuut-lever-lock': { customerName: 'My own words' } } }).products;
+  for (const p of list) {
+    assert.ok(p.customerName, p.id);
+    if (p.id === 'tuut-lever-lock') { assert.equal(p.customerName, 'My own words'); continue; }
+    assert.notEqual(p.customerName, p.name); assert.doesNotMatch(p.customerName, /\d/);
+    const brand = /^(Safety Innovations|Safety 1st|Door Monkey|\S+)/i.exec(p.name)[1];
+    assert.ok(!p.customerName.toLowerCase().includes(brand.toLowerCase()), p.name + ' -> ' + p.customerName);
+  }
+  for (const k of Object.keys(catalog.kinds)) assert.ok(cat.CUSTOMER_NAMES[k], k);
+});
+test('email drafts: PDF attached, unsent, and no way to add extra headers', () => {
+  const mail = require('../app/mail');
+  const eml = mail.buildEml({ to: 'dana@example.com', subject: 'Plan\r\nBcc: x@evil.com', text: 'Hi <b>\nhttps://buy.stripe.com/abc' }, Buffer.from('%PDF-1.4 test'), 'Oak St - proposal.pdf');
+  assert.match(eml, /^X-Unsent: 1\r\n/); assert.doesNotMatch(eml, /^Bcc:/m);
+  assert.match(eml, /filename="Oak St - proposal\.pdf"/); assert.ok(eml.includes(Buffer.from('%PDF-1.4 test').toString('base64')));
+  assert.match(mail.toHtml('<b> https://buy.stripe.com/abc'), /&lt;b&gt; <a href="https:\/\/buy\.stripe\.com\/abc">/);
+  assert.throws(() => mail.clean({ to: 'a@b.com, c@d.com', subject: 's', text: 't' }), /email address/);
+  assert.throws(() => mail.clean({ to: '', subject: 's', text: 't' }), /email address/);
+  assert.equal(mail.safeFileName('12 Oak St: "A/B" - proposal'), '12 Oak St A B - proposal');
+  assert.equal(new URL(mail.gmailUrl({ to: 'dana@example.com', subject: 'A & B', text: 'x\ny' })).searchParams.get('body'), 'x\ny');
+});
+test('Alo sounds are real audio, and the yawn is long', () => {
+  const s = require('../app/web/sounds.js');
+  for (const n of s.names) { const a = s.samples(n); let peak = 0, sum = 0; for (const x of a) { assert.ok(Number.isFinite(x)); peak = Math.max(peak, Math.abs(x)); sum += x * x; } assert.ok(peak > 0.2 && peak <= 0.7, n + ' peak ' + peak); assert.ok(Math.sqrt(sum / a.length) > 0.01, n + ' too quiet'); }
+  assert.ok(s.samples('yawn').length / s.rate > 3); assert.ok(s.samples('burp').length / s.rate < 1.5);
+});

@@ -23,6 +23,7 @@ const ai = require('./ai');
 const vendor = require('./vendor');
 const stripe = require('./stripe');
 const { PhoneServer } = require('./phone');
+const mail = require('./mail');
 const qrcode = require('./qrcode');
 
 const APP_DIR = __dirname;
@@ -39,6 +40,9 @@ function setupChoice() {
   } catch { return null; }
 }
 const TEST_MODE = process.env.BABYPROOF_TEST === '1';
+// The self-test must never open a browser or a mail program: it records what would have opened.
+const opened = [];
+const openExternal = url => (TEST_MODE ? void opened.push(url) : shell.openExternal(url));
 if (process.env.BABYPROOF_USER_DIR) app.setPath('userData', process.env.BABYPROOF_USER_DIR);
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'bp-photo', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -79,7 +83,7 @@ function openSafe(url) {
     const u = new URL(url);
     if (u.protocol !== 'https:') return;
     if (!SAFE_HOSTS.some(h => u.hostname === h || u.hostname.endsWith('.' + h))) return;
-    shell.openExternal(u.toString());
+    openExternal(u.toString());
   } catch {}
 }
 
@@ -239,14 +243,15 @@ handle('amazon:read', async () => {
 
 handle('cart:open', lines => {
   const cat = catalog();
+  if (!Array.isArray(lines) || !lines.length) throw new Error('There is nothing to buy yet. Scan a room first.');
   const tag = (cat.amazon && cat.amazon.tagEnabled && cat.amazon.associateTag) || '';
   const url = catalogLib.cartUrl(lines.filter(l => /^[A-Z0-9]{10}$/.test(l.asin) && l.qty > 0), tag);
-  shell.openExternal(url);
+  openExternal(url);
   return url;
 });
 handle('link:open', url => { openSafe(url); return true; });
 // The PRO purchase address is fixed here; the page can't choose another one.
-handle('link:mail', () => { shell.openExternal('mailto:purchase@transformaiton.com?subject=' + encodeURIComponent('TNet Baby Proof PRO')); return true; });
+handle('link:mail', () => { openExternal('mailto:purchase@transformaiton.com?subject=' + encodeURIComponent('TNet Baby Proof PRO')); return true; });
 handle('link:product', asin => {
   const cat = catalog();
   const tag = (cat.amazon && cat.amazon.tagEnabled && cat.amazon.associateTag) || '';
@@ -306,19 +311,49 @@ handle('stripe:isPaid', async linkId => {
 });
 
 // PDF export: the renderer builds the HTML; we print it to PDF in a hidden window.
-handle('pdf:save', async (html, defaultName) => {
-  const r = await dialog.showSaveDialog(win, { title: 'Save PDF', defaultPath: defaultName, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
-  if (r.canceled || !r.filePath) return null;
+async function htmlToPdf(html) {
   const tmp = path.join(app.getPath('temp'), `bp-print-${Date.now()}.html`);
   fs.writeFileSync(tmp, html);
   const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
   try {
     await pw.loadFile(tmp);
-    const pdf = await pw.webContents.printToPDF({ printBackground: true, pageSize: 'Letter', margins: { marginType: 'default' } });
-    fs.writeFileSync(r.filePath, pdf);
-    shell.openPath(r.filePath);
-    return r.filePath;
+    return await pw.webContents.printToPDF({ printBackground: true, pageSize: 'Letter', margins: { marginType: 'default' } });
   } finally { pw.destroy(); fs.rmSync(tmp, { force: true }); }
+}
+handle('pdf:save', async (html, defaultName) => {
+  const r = await dialog.showSaveDialog(win, { title: 'Save PDF', defaultPath: defaultName, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+  if (r.canceled || !r.filePath) return null;
+  fs.writeFileSync(r.filePath, await htmlToPdf(html));
+  shell.openPath(r.filePath);
+  return r.filePath;
+});
+
+// Email the proposal (vendors): the AI plan writes the text, the PDF is made here, and the vendor's own
+// mail program opens with a finished draft. Nothing is sent by Baby Proof.
+handle('email:write', async facts => {
+  if (!vendorUnlocked) throw new Error('Vendor area is locked.');
+  const r = await busy(() => ai.writeEmail(store.data.settings.plan, facts || {}));
+  return r;
+});
+handle('email:draft', async ({ to, subject, text, html, fileName, via }) => {
+  if (!vendorUnlocked) throw new Error('Vendor area is locked.');
+  const m = mail.clean({ to, subject, text });
+  const dir = path.join(app.getPath('userData'), 'proposals');
+  fs.mkdirSync(dir, { recursive: true });
+  const base = mail.safeFileName(fileName);
+  const pdfPath = path.join(dir, base + '.pdf');
+  const pdf = await busy(() => htmlToPdf(html));
+  try { fs.writeFileSync(pdfPath, pdf); } catch { throw new Error('The old proposal PDF is open in another program. Close it and try again.'); }
+  if (via === 'gmail') {
+    openExternal(mail.gmailUrl(m));
+    if (!TEST_MODE) shell.showItemInFolder(pdfPath);
+    return { via: 'gmail', pdfPath };
+  }
+  if (!TEST_MODE && await mail.outlookDraft(m, pdfPath, app.getPath('temp'))) return { via: 'outlook', pdfPath };
+  const eml = path.join(dir, base + '.eml');
+  fs.writeFileSync(eml, mail.buildEml(m, pdf, base + '.pdf'));
+  if (!TEST_MODE) { const err = await shell.openPath(eml); if (err) throw new Error('No mail program opened. Use the Gmail button, or set up a mail program on this computer.'); }
+  return { via: 'eml', pdfPath, eml };
 });
 handle('html:save', async (html, defaultName) => {
   const r = await dialog.showSaveDialog(win, { title: 'Save proposal page', defaultPath: defaultName, filters: [{ name: 'Web page', extensions: ['html'] }] });
@@ -332,4 +367,6 @@ handle('photo:dataUrl', file => 'data:image/jpeg;base64,' + fs.readFileSync(stor
 // Test hook (only when BABYPROOF_TEST=1): lets the self-test inject a scan result without an AI plan.
 if (TEST_MODE) {
   handle('test:setVendor', v => { vendorUnlocked = !!v; return true; });
+  handle('test:opened', () => opened);
+  handle('test:pdf', async html => (await htmlToPdf(html)).length);
 }

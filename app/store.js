@@ -22,6 +22,9 @@ class Store {
         effort: 'max',           // low | medium | high | xhigh | max
         markup: 100,             // percent added on top of cost (100 = double)
         consultFee: 0,
+        installFee: 0,           // the vendor's installation fee
+        installFeePer: 'house',  // house | room
+        aloMuted: false,         // no sounds and no random jokes from Alo
         businessName: '',
         businessEmail: '',
         businessPhone: '',

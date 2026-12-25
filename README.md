@@ -26,8 +26,8 @@ Setup github.com/transformaiton-ai/tnet-baby-proof
 | 🛒 **One-click Amazon cart** | The whole house, every product and quantity, in one Amazon cart. You sign in and check out on Amazon. |
 | 🛠️ **Installation** | A room-by-room checklist with steps for every product. Tick each one as you go. |
 | 📦 **Inventory** | 50 top baby-proofing products to start. Add any product by pasting its Amazon link, edit, delete, and sync prices. |
-| 💬 **Ask Alo** | Chat with Alo about baby-proofing, your list or how to install something. |
-| 💼 **PRO for vendors** | Customers, a house per customer, markup, consultation fee, branded proposals and Stripe payment links. $99. |
+| 💬 **Ask Alo** | Chat with Alo about baby-proofing, your list or how to install something. Click Alo to open it. He also tells a joke with a sound now and then; the speaker button next to him turns that off. |
+| 💼 **PRO for vendors** | Customers, a house per customer, your profit and fees, customer-safe product names, branded proposals, proposal emails and Stripe payment links. $99. |
 
 ## See each feature
 
@@ -123,8 +123,11 @@ For businesses that baby-proof homes for clients, and for distributors. To get a
 ![The PRO screen](docs/img/pro.jpg)
 
 - **Customers:** many customers, each with their own house and rooms.
-- **Pricing:** markup % (100% means double: a $10.00 item sells for $20.00) and a consultation fee added once per house. Your room lists keep showing Amazon prices, with your customer's price beside them.
-- **Proposal:** a branded page and PDF with the plan room by room, the price per room and the total. Your cost and markup never show.
+- **Pricing:** your profit on products as a % added to what you pay (100% means a $10.00 item sells for $20.00; choose No profit to charge only fees), an installation fee per house or per room, and a consultation fee. Change the installation fee for one house on its Proposal page.
+- **Two descriptions per product:** yours with the exact product, and a short general one for the customer (for example "Corner protection"), so nobody can look it up. Edit both in Inventory.
+- **House report:** opens in Customer view, with general names and your customer's prices. My view has the real names, Amazon prices and the cart button.
+- **Email proposal:** your AI plan writes the email, Baby Proof makes the PDF and adds your Stripe link, and a draft opens in your mail program with the PDF attached, or in Gmail with the PDF ready to drag in. You press Send.
+- **Proposal:** a branded page and PDF with the plan room by room, the price per room and the total. Your cost, your profit and the real product names never show.
 - **Stripe:** paste your own restricted Stripe key (Products, Prices and Payment Links: Write; Checkout Sessions: Read). Baby Proof makes a payment link for the exact total. The key is encrypted on your computer and sent only to Stripe. Or use a pay-what-you-want Stripe link instead.
 
 Press **VENDOR LOGIN** at the top right and enter your PRO code.

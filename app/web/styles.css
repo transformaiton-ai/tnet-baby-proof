@@ -302,3 +302,14 @@ code,.code{background:#1d1d1f}
 .chat{left:20px;right:auto;bottom:150px}
 td.save{color:#1a7f37}
 @media (max-width:760px){.alo img{width:64px}.alo{left:12px}}
+
+/* v2.2: Alo opens the chat; the speaker button next to him mutes his jokes and sounds */
+.alo-body{position:relative;flex-shrink:0}
+.alo-mute{position:absolute;left:-30px;bottom:4px;width:28px;height:28px;border-radius:50%;border:0;padding:0;background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.alo-mute .ico{width:16px;height:16px}
+.alo-mute.off{color:#d70015}
+.alo-mute:focus-visible{outline:3px solid rgba(10,108,255,.4)}
+.customer-name{margin-top:3px}
+.customer-name b{color:#11743d;font-weight:600}
+.mail-warn{color:#b42318}
+@media (max-width:760px){.alo{left:42px}}
