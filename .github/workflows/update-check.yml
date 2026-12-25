@@ -53,7 +53,8 @@ jobs:
           Start-Sleep 2
           $env:ELECTRON_RUN_AS_NODE = '1'
           # electron.exe is a windowed program, so wait for it explicitly.
-          $h = Start-Process -FilePath $exe -ArgumentList 'test\update-harness.cjs', "`"$app`"", $main.ProcessId, '${{ matrix.helper }}' -Wait -PassThru -NoNewWindow -RedirectStandardOutput h-out.txt -RedirectStandardError h-err.txt
+          $h = Start-Process -FilePath $exe -ArgumentList 'test\update-harness.cjs', "`"$app`"", $main.ProcessId, '${{ matrix.helper }}' -PassThru -NoNewWindow -RedirectStandardOutput h-out.txt -RedirectStandardError h-err.txt
+          $h.WaitForExit()   # not -Wait: that also waits for the helper it starts
           Get-Content h-out.txt, h-err.txt
           if ($h.ExitCode) { throw 'Download step failed' }
           Remove-Item Env:ELECTRON_RUN_AS_NODE
