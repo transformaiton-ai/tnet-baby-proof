@@ -1,6 +1,6 @@
 {
   "name": "tnet-baby-proof-dev",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "private": true,
   "description": "Development scripts and tests for TNet Baby Proof. The app itself is in app/ and is installed with install.ps1 / install.sh.",
   "license": "MIT",

@@ -151,26 +151,78 @@ async function stage(local, offer, folder, get = download) {
       'This release needs a new Electron runtime. Run the original setup command again.',
     )
 }
-async function rename(from, to) {
+async function rename(from, to, tries = 60) {
   for (let i = 0; ; i++) {
     try {
       return fs.renameSync(from, to)
     } catch (e) {
-      if (i >= 30 || !['EBUSY', 'EPERM', 'EACCES'].includes(e.code)) throw e
-      await pause(250)
+      if (i >= tries || !['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY'].includes(e.code)) throw e
+      await pause(500)
     }
   }
 }
+// Moves every entry of one folder into another. On Windows a folder that another program has open
+// (as its working folder, in Explorer, or in a terminal) cannot be renamed, but its contents can.
+async function moveContents(from, to) {
+  fs.mkdirSync(to, { recursive: true })
+  for (const name of fs.readdirSync(from)) await rename(path.join(from, name), path.join(to, name), 20)
+}
+// Windows: leftover helper processes of the old app (GPU, crash reporter) can outlive it for a few
+// seconds and keep its folder busy. Waits for them, then stops the ones that are still there.
+async function settle(live) {
+  if (process.platform !== 'win32') return
+  const ps = (cmd) =>
+    new Promise((resolve) => {
+      const c = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { windowsHide: true })
+      let out = ''
+      c.stdout.on('data', (d) => (out += d))
+      c.on('error', () => resolve(''))
+      c.on('close', () => resolve(out))
+    })
+  const dir = live.replace(/'/g, "''")
+  const find =
+    "Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne " + process.pid +
+    " -and ((\"$($_.CommandLine)\").IndexOf('" + dir + "', [StringComparison]::OrdinalIgnoreCase) -ge 0 -or " +
+    "(\"$($_.ExecutablePath)\").IndexOf('" + dir + "', [StringComparison]::OrdinalIgnoreCase) -ge 0) } | ForEach-Object { $_.ProcessId }"
+  for (let i = 0; i < 10; i++) {
+    const pids = (await ps(find)).split(/\s+/).filter((x) => /^[0-9]+$/.test(x))
+    if (!pids.length) return
+    if (i === 9) await ps('Stop-Process -Force -ErrorAction SilentlyContinue -Id ' + pids.join(','))
+    else await pause(1000)
+  }
+  await pause(1000)
+}
 async function swap(live, staged, backup, launch) {
-  await rename(live, backup)
+  let mode = 'folder'
+  try {
+    await rename(live, backup, 20)
+  } catch (e) {
+    // The folder itself is held open: swap what is inside it instead.
+    mode = 'contents'
+    try {
+      await moveContents(live, backup)
+    } catch (e2) {
+      try {
+        await moveContents(backup, live)
+      } catch {}
+      await launch(live).catch(() => {})
+      throw e2
+    }
+  }
   let moved = false
   try {
-    await rename(staged, live)
+    if (mode === 'folder') await rename(staged, live)
+    else await moveContents(staged, live)
     moved = true
     await launch(live)
   } catch (e) {
-    if (moved) await rename(live, staged)
-    await rename(backup, live)
+    if (mode === 'folder') {
+      if (moved) await rename(live, staged)
+      await rename(backup, live)
+    } else {
+      if (moved) await moveContents(live, staged)
+      await moveContents(backup, live)
+    }
     await launch(live)
     throw e
   }
@@ -227,6 +279,7 @@ async function replace(id, pid) {
   }
   const env = { ...process.env }
   delete env.ELECTRON_RUN_AS_NODE
+  await settle(live)
   await swap(live, staged, backup, (dir) =>
     detached(process.execPath, [dir], { cwd: base, env }, true),
   )
@@ -236,6 +289,35 @@ if (require.main === module && process.argv[2] === '--replace') {
     fs.writeFileSync(path.join(__dirname, 'failure.log'), String(e))
     process.exitCode = 1
   })
+}
+// If the last update could not finish, says so once on the next start and clears its leftovers.
+function lastFailure(id, base, dialog, win) {
+  const root = path.join(base, 'updates')
+  let names = []
+  try {
+    names = fs.readdirSync(root).filter((n) => n.startsWith(id + '-'))
+  } catch {
+    return
+  }
+  for (const n of names) {
+    const dir = path.join(root, n)
+    let reason = null
+    try {
+      reason = fs.readFileSync(path.join(dir, 'failure.log'), 'utf8').slice(0, 400)
+    } catch {}
+    try {
+      if (Date.now() - fs.statSync(dir).mtimeMs < 60000 && !reason) continue
+      fs.rmSync(dir, { recursive: true, force: true })
+    } catch {}
+    const w = win()
+    if (reason && w && !w.isDestroyed())
+      dialog.showMessageBox(w, {
+        type: 'warning',
+        buttons: ['OK'],
+        message: 'The last update did not finish',
+        detail: reason + '\nYour saved rooms and settings are safe. Close any folder or window that has the app folder open, then press UPDATE TO LATEST again.',
+      })
+  }
 }
 function install(win, busy = () => false) {
   const { app, dialog, ipcMain } = require('electron')
@@ -248,6 +330,9 @@ function install(win, busy = () => false) {
     ? require('./tnet.json')
     : { id, version: pkg.version }
   let working = false
+  if (installed) {
+    app.whenReady().then(() => setTimeout(() => lastFailure(id, base, dialog, win), 1500))
+  }
   ipcMain.handle('tnet:update', async (event, manual) => {
     const w = win()
     if (
@@ -313,8 +398,9 @@ function install(win, busy = () => false) {
       await stage(local, offer, folder)
       if (busy() || w.isDestroyed())
         throw Error('The app is busy. Retry when idle.')
+      // The new version's own helper does the swap, so fixes to the swap reach people with the update.
       const helper = path.join(temp, 'replace.cjs')
-      fs.copyFileSync(__filename, helper)
+      fs.copyFileSync(path.join(folder, 'updater.cjs'), helper)
       await detached(
         process.execPath,
         [helper, '--replace', id, String(process.pid)],

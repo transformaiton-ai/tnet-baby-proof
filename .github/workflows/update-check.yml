@@ -1,6 +1,6 @@
 name: Update check
-# Installs an older Baby Proof the way customers do, opens it like the Desktop shortcut does,
-# and runs that copy's own UPDATE TO LATEST path (download from GitHub, swap, restart) on real Windows.
+# Installs an older Baby Proof the way customers do, opens it from its Desktop shortcut, and runs
+# that copy's UPDATE TO LATEST path (download from GitHub, swap the app folder, restart) on real Windows.
 on:
   push:
     branches: [main]
@@ -13,37 +13,79 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        from: [6643a3e, 4449792]   # v2.0.0 and v2.1.1
-        child: [none, ai-cli]      # ai-cli: a leftover AI command-line process started from the app folder
+        include:
+          # v2.0.0 as customers have it, nothing else open: the button must work.
+          - { from: v2.0.0, helper: old, holder: none }
+          # This version, installed as an older number, with something holding the app folder open.
+          - { from: current, helper: new, holder: none }
+          - { from: current, helper: new, holder: terminal }
+          - { from: current, helper: new, holder: explorer }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Install the older version
         shell: pwsh
         run: |
-          git worktree add ..\old ${{ matrix.from }}
-          powershell -NoProfile -ExecutionPolicy Bypass -File ..\old\install.ps1 -NoLaunch -Ai claude
+          if ('${{ matrix.from }}' -eq 'v2.0.0') { git worktree add ..\old 6643a3e }
+          else {
+            git worktree add ..\old HEAD
+            foreach ($f in '..\old\tnet.json', '..\old\app\package.json') {
+              (Get-Content $f -Raw) -replace '"version": "[0-9.]+"', '"version": "2.1.0"' | Set-Content $f -NoNewline
+            }
+          }
+          powershell -NoProfile -ExecutionPolicy Bypass -File ..\old\install.ps1 -NoLaunch -Ai codex
           Get-Content "$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof\tnet.json"
-      - name: Open it like the Desktop shortcut, then press UPDATE TO LATEST
+          New-Item -ItemType Directory -Force "$env:APPDATA\TNet Baby Proof" | Out-Null
+          Set-Content "$env:APPDATA\TNet Baby Proof\update-check-marker.txt" 'saved before the update'
+      - name: Open it from the Desktop shortcut, then press UPDATE TO LATEST
         shell: pwsh
         run: |
           $exe = (Get-ChildItem "$env:USERPROFILE\.transformaiton\runtime\*\electron.exe" | Select-Object -First 1).FullName
           $app = "$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof"
-          $p = Start-Process -FilePath $exe -ArgumentList "`"$app`"" -WorkingDirectory $app -PassThru
-          Start-Sleep 8
-          if ('${{ matrix.child }}' -eq 'ai-cli') {
+          Start-Process "$([Environment]::GetFolderPath('Desktop'))\TNet Baby Proof.lnk"
+          Start-Sleep 10
+          $main = Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Where-Object { $_.CommandLine -like "*$app*" -and $_.CommandLine -notlike '*--type=*' } | Select-Object -First 1
+          if (-not $main) { throw 'The app did not open' }
+          if ('${{ matrix.holder }}' -eq 'terminal') {
             Start-Process -FilePath powershell -ArgumentList '-NoProfile','-Command','Start-Sleep 300' -WorkingDirectory $app -WindowStyle Hidden
           }
+          if ('${{ matrix.holder }}' -eq 'explorer') { Start-Process explorer.exe $app }
+          Start-Sleep 2
           $env:ELECTRON_RUN_AS_NODE = '1'
-          & $exe test\update-harness.cjs $app $p.Id
+          & $exe test\update-harness.cjs $app $main.ProcessId ${{ matrix.helper }}
           if ($LASTEXITCODE) { throw 'Download step failed' }
           Remove-Item Env:ELECTRON_RUN_AS_NODE
-          Stop-Process -Id $p.Id
-          Start-Sleep 25
+          Stop-Process -Id $main.ProcessId
           $temp = Get-Content "$env:TEMP\tnet-update-temp.txt"
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep 1
+            if (Test-Path "$temp\failure.log") { break }
+            $v = (Get-Content "$app\tnet.json" -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json).version
+            if ($v -and $v -ne '2.1.0' -and $v -ne '2.0.0') { Start-Sleep 8; break }
+          }
           if (Test-Path "$temp\failure.log") { Write-Host "failure.log:"; Get-Content "$temp\failure.log" }
           $v = (Get-Content "$app\tnet.json" -Raw | ConvertFrom-Json).version
           $want = (Get-Content tnet.json -Raw | ConvertFrom-Json).version
           Write-Host "Installed after update: $v (GitHub main: $want)"
-          Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Select-Object ProcessId, CommandLine | Format-List
+          $running = Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Where-Object { $_.CommandLine -like "*$app*" -and $_.CommandLine -notlike '*--type=*' }
+          Write-Host "App running again: $([bool]$running)"
           if ($v -ne $want) { throw "Update did not complete: still $v" }
+          if (-not $running) { throw 'The updated app did not restart' }
+          $files = (Get-ChildItem $app -Recurse -File).Count
+          Write-Host "Files in the app folder: $files"
+          if (-not (Test-Path "$app\updater.cjs") -or -not (Test-Path "$app\web\index.html")) { throw 'App folder incomplete' }
+      - name: Updated app self-check (saved data kept)
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          Start-Sleep 2
+          $exe = (Get-ChildItem "$env:USERPROFILE\.transformaiton\runtime\*\electron.exe" | Select-Object -First 1).FullName
+          Start-Process -FilePath $exe -ArgumentList "`"$env:USERPROFILE\.transformaiton\apps\tnet-baby-proof`"", '--smoke-test' -Wait
+          $j = Get-Content "$env:APPDATA\TNet Baby Proof\smoke-test.json" -Raw | ConvertFrom-Json
+          $j | ConvertTo-Json -Compress
+          if (-not $j.ok) { throw 'Self-check failed' }
+          if (-not (Test-Path "$env:APPDATA\TNet Baby Proof\update-check-marker.txt")) { throw 'Saved data was lost' }
+          Write-Host 'Saved data is still there.'
+          $cfg = Get-Content "$env:USERPROFILE\.transformaiton\config\tnet-baby-proof.json" -Raw
+          Write-Host "AI choice kept: $cfg"
+          if ($cfg -notmatch 'codex') { throw 'AI choice was lost' }

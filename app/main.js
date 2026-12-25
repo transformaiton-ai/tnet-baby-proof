@@ -6,6 +6,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 
+// Work from the home folder, not the app folder: on Windows a program's working folder cannot be
+// renamed, and UPDATE TO LATEST swaps the app folder.
+try { process.chdir(os.homedir()); } catch {}
+
 const tnet = require('./tnet').init({
   id: 'tnet-baby-proof',
   name: 'TNet Baby Proof',

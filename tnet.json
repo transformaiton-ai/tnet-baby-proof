@@ -1,7 +1,7 @@
 {
   "id": "tnet-baby-proof",
   "name": "TNet Baby Proof",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Photograph each room; your own AI plan finds what to baby-proof and makes the Amazon list, cost and install guide",
   "repo": "transformaiton-ai/tnet-baby-proof",
   "help": "https://www.transformaiton.net/tools/tnet-baby-proof",

@@ -94,7 +94,8 @@ function Remove-Folder([string]$Path) {
         if (-not (Test-Path $Path)) { return }
         try { Remove-Item $Path -Recurse -Force; return } catch { Start-Sleep -Milliseconds 800 }
     }
-    Remove-Item $Path -Recurse -Force
+    # Another program has the folder itself open (Explorer, a terminal): empty it instead.
+    Get-ChildItem $Path -Force | Remove-Item -Recurse -Force
 }
 
 function New-Shortcut([string]$Path, [string]$Arguments) {
@@ -102,7 +103,7 @@ function New-Shortcut([string]$Path, [string]$Arguments) {
     $s = $ws.CreateShortcut($Path)
     $s.TargetPath = $Exe
     $s.Arguments = $Arguments
-    $s.WorkingDirectory = $AppDir
+    $s.WorkingDirectory = $Base
     $s.IconLocation = (Join-Path $AppDir ($M.iconWin -replace '/', '\')) + ',0'
     $s.Description = $M.description
     $s.Save()
